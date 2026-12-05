@@ -23,6 +23,12 @@ import {
   getMainCurrency,
 } from '@/lib/db'
 import { formatCurrency, formatPercent3, formatShortDate } from '@/lib/format'
+import {
+  computeMonthlyStatsForAsset,
+  formatMonthLabel,
+  getAvailableMonths,
+  getCurrentMonthKey,
+} from '@/lib/investment-monthly-stats'
 import { InvestmentChart } from '@/components/investment-chart'
 import { InvestmentFormSheet } from '@/components/investment-form-sheet'
 import { InvestmentRecordSheet } from '@/components/investment-record-sheet'
@@ -49,6 +55,7 @@ export function InvestmentDetailScreen({
   const [formOpen, setFormOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [historyFilter, setHistoryFilter] = useState<'all' | 'deposit' | 'pnl'>('all')
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentMonthKey())
 
   const load = useCallback(async () => {
     if (!investment?.uid) return
@@ -113,8 +120,16 @@ export function InvestmentDetailScreen({
   const latestDiff = currentRecord && prevRecord ? currentRecord.derivedAmount - previousValue : 0
   const latestPercent = previousValue > 0 ? (latestDiff / previousValue) * 100 : 0
 
-  // Filter riwayat catatan nilai berdasarkan segmen All, Deposit, atau PnL
+  const availableMonths = useMemo(() => getAvailableMonths(sortedRecords), [sortedRecords])
+  const currentMonthIdx = availableMonths.indexOf(selectedMonth)
+  const monthlyStats = useMemo(
+    () => computeMonthlyStatsForAsset(sortedRecords, selectedMonth),
+    [sortedRecords, selectedMonth],
+  )
+
+  // Filter riwayat catatan nilai berdasarkan bulan terpilih & segmen All, Deposit, atau PnL
   const filteredHistory = derivedTimeline.filter((rec) => {
+    if (!rec.date.startsWith(selectedMonth)) return false
     if (historyFilter === 'deposit') return rec.type === 'deposit'
     if (historyFilter === 'pnl') return rec.type === 'pnl'
     return true
@@ -277,6 +292,84 @@ export function InvestmentDetailScreen({
                     {tab === 'all' ? 'All' : tab === 'deposit' ? 'Deposit' : 'PnL'}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Navigator Bulan & Ringkasan PnL Bulanan */}
+            <div className="mb-3 space-y-2">
+              <div className="flex items-center justify-between rounded-xl border bg-card px-2 py-1.5" data-testid="investment-month-navigator">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Bulan sebelumnya"
+                  data-testid="investment-month-prev"
+                  disabled={currentMonthIdx <= 0}
+                  onClick={() => {
+                    if (currentMonthIdx > 0) setSelectedMonth(availableMonths[currentMonthIdx - 1])
+                  }}
+                >
+                  <ChevronLeft className="size-4" />
+                </Button>
+                <span className="text-xs font-bold tracking-tight" data-testid="investment-month-label">
+                  {formatMonthLabel(selectedMonth)}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Bulan berikutnya"
+                  data-testid="investment-month-next"
+                  disabled={currentMonthIdx < 0 || currentMonthIdx >= availableMonths.length - 1}
+                  onClick={() => {
+                    if (currentMonthIdx >= 0 && currentMonthIdx < availableMonths.length - 1) {
+                      setSelectedMonth(availableMonths[currentMonthIdx + 1])
+                    }
+                  }}
+                >
+                  <ChevronRight className="size-4" />
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2" data-testid="investment-monthly-summary">
+                <div className="rounded-xl border bg-card p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    PnL Bulan Ini
+                  </p>
+                  <p
+                    data-testid="investment-monthly-pnl"
+                    className={cn(
+                      'mt-0.5 text-sm font-bold tabular-nums',
+                      monthlyStats.monthlyPnl > 0
+                        ? 'text-emerald-500'
+                        : monthlyStats.monthlyPnl < 0
+                        ? 'text-rose-500'
+                        : 'text-muted-foreground',
+                    )}
+                  >
+                    {monthlyStats.monthlyPnl > 0 ? '+' : ''}
+                    {formatCurrency(monthlyStats.monthlyPnl, currency)}
+                  </p>
+                </div>
+                <div className="rounded-xl border bg-card p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Rata-rata PnL ({monthlyStats.pnlCount} entri)
+                  </p>
+                  <p
+                    data-testid="investment-monthly-avg-pnl"
+                    className={cn(
+                      'mt-0.5 text-sm font-bold tabular-nums',
+                      monthlyStats.avgPnl > 0
+                        ? 'text-emerald-500'
+                        : monthlyStats.avgPnl < 0
+                        ? 'text-rose-500'
+                        : 'text-muted-foreground',
+                    )}
+                  >
+                    {monthlyStats.avgPnl > 0 ? '+' : ''}
+                    {formatCurrency(monthlyStats.avgPnl, currency)}
+                  </p>
+                </div>
               </div>
             </div>
 

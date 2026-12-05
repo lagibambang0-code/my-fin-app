@@ -237,6 +237,53 @@ assert.equal(summarySecondDeposit.diff, 500, 'PnL diff must remain +500')
 assert.equal(summarySecondDeposit.diffPercent.toFixed(3), '3.333', 'PnL percent must be 500/15000 = 3.333%')
 console.log('✓ 7. Card display logic correctly preserves PnL after second deposit!')
 
+// 8. Testing Monthly PnL & Average PnL logic
+console.log('8. Testing Monthly PnL (last month PnL - prev month last PnL) & Avg PnL...')
+
+function computeMonthlyStats(recs, monthKey) {
+  const sorted = [...recs].sort((a, b) =>
+    a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date),
+  )
+  let lastPnlBeforeMonth = 0
+  let lastPnlInMonth = null
+  let pnlCount = 0
+  for (const r of sorted) {
+    const recMonth = r.date.slice(0, 7)
+    if (recMonth < monthKey) {
+      if (r.type === 'pnl') lastPnlBeforeMonth = r.amount
+    } else if (recMonth === monthKey) {
+      if (r.type === 'pnl') {
+        lastPnlInMonth = r.amount
+        pnlCount++
+      }
+    }
+  }
+  const monthlyPnl = pnlCount > 0 && lastPnlInMonth !== null ? lastPnlInMonth - lastPnlBeforeMonth : 0
+  const avgPnl = pnlCount > 0 ? monthlyPnl / pnlCount : 0
+  return { monthlyPnl, avgPnl, pnlCount }
+}
+
+const multiMonthRecords = [
+  { uid: 'm1', date: '2026-11-01', time: '10:00', type: 'deposit', amount: 10000 },
+  { uid: 'm2', date: '2026-11-10', time: '10:00', type: 'pnl', amount: 200 },
+  { uid: 'm3', date: '2026-11-20', time: '10:00', type: 'pnl', amount: 500 },
+  { uid: 'm4', date: '2026-12-02', time: '10:00', type: 'pnl', amount: 650 },
+  { uid: 'm5', date: '2026-12-05', time: '10:00', type: 'pnl', amount: 900 },
+]
+
+// Bulan November (bulan pertama): lastPnl 500 - 0 = 500, 2 entri PnL -> avg 250
+const novStats = computeMonthlyStats(multiMonthRecords, '2026-11')
+assert.equal(novStats.monthlyPnl, 500)
+assert.equal(novStats.pnlCount, 2)
+assert.equal(novStats.avgPnl, 250)
+
+// Bulan Desember: lastPnl 900 - lastPnl Nov 500 = 400, 2 entri PnL -> avg 200
+const decStats = computeMonthlyStats(multiMonthRecords, '2026-12')
+assert.equal(decStats.monthlyPnl, 400)
+assert.equal(decStats.pnlCount, 2)
+assert.equal(decStats.avgPnl, 200)
+console.log('✓ 8. Monthly PnL & Avg PnL verified across months!')
+
 console.log('\n=============================================')
 console.log('ALL INVESTMENT PNL MATH TESTS PASSED (100%)!')
 console.log('=============================================')

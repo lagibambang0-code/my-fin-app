@@ -5,6 +5,7 @@ import {
   Calendar,
   Check,
   ChevronLeft,
+  ChevronRight,
   Layers,
   TrendingDown,
   TrendingUp,
@@ -12,6 +13,12 @@ import {
 import { Button } from '@/components/ui/button'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { formatCurrency, formatPercent3, formatShortDate } from '@/lib/format'
+import {
+  computeMergedMonthlyStats,
+  formatMonthLabel,
+  getAvailableMonths,
+  getCurrentMonthKey,
+} from '@/lib/investment-monthly-stats'
 import { InvestmentChart } from '@/components/investment-chart'
 import type { Currency, InvestmentAsset, InvestmentRecord } from '@/lib/db'
 import { cn } from '@/lib/utils'
@@ -40,6 +47,7 @@ export function InvestmentMergedScreen({
     () => new Set(investments.map((i) => i.uid)),
   )
   const [historyFilter, setHistoryFilter] = useState<'all' | 'deposit' | 'pnl'>('all')
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentMonthKey())
 
   const toggleAsset = (uid: string) => {
     setSelectedUids((prev) => {
@@ -75,13 +83,21 @@ export function InvestmentMergedScreen({
     })
   }, [activeInvestments, recordsByAsset])
 
+  const availableMonths = useMemo(() => getAvailableMonths(mergedHistory), [mergedHistory])
+  const currentMonthIdx = availableMonths.indexOf(selectedMonth)
+  const monthlyStats = useMemo(
+    () => computeMergedMonthlyStats(activeInvestments, recordsByAsset, selectedMonth),
+    [activeInvestments, recordsByAsset, selectedMonth],
+  )
+
   const filteredMergedHistory = useMemo(() => {
     return mergedHistory.filter((rec) => {
+      if (!rec.date.startsWith(selectedMonth)) return false
       if (historyFilter === 'deposit') return rec.type === 'deposit'
       if (historyFilter === 'pnl') return rec.type === 'pnl'
       return true
     })
-  }, [mergedHistory, historyFilter])
+  }, [mergedHistory, selectedMonth, historyFilter])
   // Hitung Nilai Deposit & Nilai Sekarang Kumulatif Gabungan
   const { totalDeposit, totalCurrentValue } = useMemo(() => {
     let dep = 0
@@ -254,6 +270,84 @@ export function InvestmentMergedScreen({
                     {tab === 'all' ? 'All' : tab === 'deposit' ? 'Deposit' : 'PnL'}
                   </button>
                 ))}
+              </div>
+            </div>
+
+            {/* Navigator Bulan & Ringkasan PnL Bulanan */}
+            <div className="mb-3 space-y-2">
+              <div className="flex items-center justify-between rounded-xl border bg-card px-2 py-1.5" data-testid="merged-month-navigator">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Bulan sebelumnya"
+                  data-testid="merged-month-prev"
+                  disabled={currentMonthIdx <= 0}
+                  onClick={() => {
+                    if (currentMonthIdx > 0) setSelectedMonth(availableMonths[currentMonthIdx - 1])
+                  }}
+                >
+                  <ChevronLeft className="size-4" />
+                </Button>
+                <span className="text-xs font-bold tracking-tight" data-testid="merged-month-label">
+                  {formatMonthLabel(selectedMonth)}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Bulan berikutnya"
+                  data-testid="merged-month-next"
+                  disabled={currentMonthIdx < 0 || currentMonthIdx >= availableMonths.length - 1}
+                  onClick={() => {
+                    if (currentMonthIdx >= 0 && currentMonthIdx < availableMonths.length - 1) {
+                      setSelectedMonth(availableMonths[currentMonthIdx + 1])
+                    }
+                  }}
+                >
+                  <ChevronRight className="size-4" />
+                </Button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2" data-testid="merged-monthly-summary">
+                <div className="rounded-xl border bg-card p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    PnL Bulan Ini
+                  </p>
+                  <p
+                    data-testid="merged-monthly-pnl"
+                    className={cn(
+                      'mt-0.5 text-sm font-bold tabular-nums',
+                      monthlyStats.monthlyPnl > 0
+                        ? 'text-emerald-500'
+                        : monthlyStats.monthlyPnl < 0
+                        ? 'text-rose-500'
+                        : 'text-muted-foreground',
+                    )}
+                  >
+                    {monthlyStats.monthlyPnl > 0 ? '+' : ''}
+                    {formatCurrency(monthlyStats.monthlyPnl, currency)}
+                  </p>
+                </div>
+                <div className="rounded-xl border bg-card p-3">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Rata-rata PnL ({monthlyStats.pnlCount} entri)
+                  </p>
+                  <p
+                    data-testid="merged-monthly-avg-pnl"
+                    className={cn(
+                      'mt-0.5 text-sm font-bold tabular-nums',
+                      monthlyStats.avgPnl > 0
+                        ? 'text-emerald-500'
+                        : monthlyStats.avgPnl < 0
+                        ? 'text-rose-500'
+                        : 'text-muted-foreground',
+                    )}
+                  >
+                    {monthlyStats.avgPnl > 0 ? '+' : ''}
+                    {formatCurrency(monthlyStats.avgPnl, currency)}
+                  </p>
+                </div>
               </div>
             </div>
 
