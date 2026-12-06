@@ -135,14 +135,21 @@ export function CategoryPickerView({
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+      <div
+        className={cn(
+          'min-h-0 flex-1 p-3',
+          subsEnabled && mains.length > 0
+            ? 'flex flex-col overflow-hidden'
+            : 'overflow-y-auto overscroll-contain',
+        )}
+      >
         {mains.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">
             Belum ada kategori. Tambahkan dari Kelola Pengaturan.
           </p>
         ) : !subsEnabled ? (
           /* Tampilan 1 kolom / grid saat fungsi sub-kategori nonaktif */
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-2">
             {mains.map((parent) => {
               const isSelected = selectedUid === parent.uid
               return (
@@ -155,7 +162,7 @@ export function CategoryPickerView({
                     onSelect(parent, null)
                   }}
                   className={cn(
-                    'flex items-center justify-between rounded-xl border px-3 py-3 text-left transition-colors',
+                    'flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-colors',
                     'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary font-semibold'
@@ -169,10 +176,10 @@ export function CategoryPickerView({
             })}
           </div>
         ) : (
-          /* Layout 2 Kolom seperti pada form Tambah Anggaran */
-          <div className="grid grid-cols-2 gap-2">
+          /* Layout 2 Kolom dengan scroll independen kiri & kanan */
+          <div className="grid grid-cols-2 gap-2.5 flex-1 min-h-0 h-full">
             {/* Kolom Kiri: Kategori Utama */}
-            <div className="flex flex-col gap-1 max-h-[60vh] overflow-y-auto pr-1">
+            <div className="flex flex-col gap-2 h-full min-h-0 overflow-y-auto overscroll-contain pr-1">
               {mains.map((parent) => {
                 const isParentActive = selectedMain?.uid === parent.uid
                 const isDirectlySelected = selectedUid === parent.uid
@@ -184,7 +191,7 @@ export function CategoryPickerView({
                     aria-pressed={isDirectlySelected}
                     onClick={() => handleMain(parent)}
                     className={cn(
-                      'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                      'flex min-h-[44px] shrink-0 items-center justify-between rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-colors',
                       'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       isParentActive
                         ? 'border-primary bg-primary/10 text-primary font-semibold'
@@ -192,14 +199,14 @@ export function CategoryPickerView({
                     )}
                   >
                     <span className="truncate">{parent.NAME}</span>
-                    <ChevronRight className="size-3.5 shrink-0 opacity-50" />
+                    <ChevronRight className="size-4 shrink-0 opacity-50" />
                   </button>
                 )
               })}
             </div>
 
             {/* Kolom Kanan: Opsi (Semua) & Sub-kategori */}
-            <div className="flex flex-col gap-1 max-h-[60vh] overflow-y-auto pl-1 border-l">
+            <div className="flex flex-col gap-2 h-full min-h-0 overflow-y-auto overscroll-contain pl-2 border-l">
               {selectedMain ? (
                 <>
                   {/* Opsi Kategori Utama Sendiri: [Nama Kategori] (Semua) */}
@@ -211,7 +218,7 @@ export function CategoryPickerView({
                       onSelect(selectedMain, null)
                     }}
                     className={cn(
-                      'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                      'flex min-h-[44px] shrink-0 items-center justify-between rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-colors',
                       'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       selectedUid === selectedMain.uid
                         ? 'border-primary bg-primary text-primary-foreground font-semibold'
@@ -219,7 +226,7 @@ export function CategoryPickerView({
                     )}
                   >
                     <span className="truncate">{selectedMain.NAME} (Semua)</span>
-                    {selectedUid === selectedMain.uid && <Check className="size-3.5 shrink-0" />}
+                    {selectedUid === selectedMain.uid && <Check className="size-4 shrink-0" />}
                   </button>
 
                   {/* Daftar Sub-kategori */}
@@ -234,7 +241,7 @@ export function CategoryPickerView({
                           aria-pressed={isSubSelected}
                           onClick={() => chooseSub(sub, selectedMain)}
                           className={cn(
-                            'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                            'flex min-h-[44px] shrink-0 items-center justify-between rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-colors',
                             'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             isSubSelected
                               ? 'border-primary bg-primary/15 text-primary font-semibold'
@@ -242,7 +249,7 @@ export function CategoryPickerView({
                           )}
                         >
                           <span className="truncate">{sub.NAME}</span>
-                          {isSubSelected && <Check className="size-3.5 shrink-0 text-primary" />}
+                          {isSubSelected && <Check className="size-4 shrink-0 text-primary" />}
                         </button>
                       )
                     })
