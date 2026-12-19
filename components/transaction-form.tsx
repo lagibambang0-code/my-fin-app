@@ -15,6 +15,7 @@ import {
   Coins,
   Copy,
   Image as ImageIcon,
+  LayoutTemplate,
   PencilLine,
   Star,
   Tag,
@@ -48,6 +49,7 @@ import {
   type Tag as TagRecord,
   type Transaction,
   createPhoto,
+  createTransactionTemplate,
   createTag,
   createTransaction,
   db,
@@ -110,6 +112,8 @@ type TransactionFormProps = {
   onSaved: (keepOpen: boolean, date: string) => void
   onDeleted: () => void
   onOpenBookmarks: () => void
+  onOpenTemplates?: () => void
+  onTemplateCreated?: () => void
   /** "Salin" → the screen opens a fresh form prefilled with this draft. */
   onCopy: (draft: TransactionDraft) => void
 }
@@ -184,6 +188,8 @@ export function TransactionForm({
   onSaved,
   onDeleted,
   onOpenBookmarks,
+  onOpenTemplates,
+  onTemplateCreated,
   onCopy,
 }: TransactionFormProps) {
   const { t, language } = useTranslation()
@@ -903,6 +909,17 @@ export function TransactionForm({
         <h1 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight sm:text-lg">
           {title}
         </h1>
+        {onOpenTemplates && (
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t.transaction.template.listLabel}
+            data-testid="trx-form-template-list"
+            onClick={onOpenTemplates}
+          >
+            <LayoutTemplate aria-hidden="true" className="size-5" />
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="icon-sm"
@@ -1321,6 +1338,47 @@ export function TransactionForm({
                     Bookmark
                   </Button>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 w-full"
+                  data-testid="trx-make-template"
+                  onClick={async () => {
+                    const amount = parseAmount(raw)
+                    if (!Number.isFinite(amount) || amount <= 0 || !assetUid) {
+                      toast.error(t.transaction.template.missingFields)
+                      return
+                    }
+                    try {
+                      await createTransactionTemplate({
+                        name:
+                          note.trim() ||
+                          categoryLabel ||
+                          (type === 'transfer' ? t.transaction.transfer : t.transaction.template.title),
+                        type,
+                        amount,
+                        ctgUid: type === 'transfer' ? null : categoryUid || null,
+                        categoryName: type === 'transfer' ? t.transaction.transfer : categoryLabel || null,
+                        assetUid,
+                        toAssetUid: type === 'transfer' ? toAssetUid || null : null,
+                        fee: type === 'transfer' && fee > 0 ? fee : undefined,
+                        note: note.trim() || null,
+                      })
+                      onTemplateCreated?.()
+                      toast.success(t.transaction.template.saved)
+                    } catch (err) {
+                      if (err instanceof Error && err.message === 'DUPLICATE_TEMPLATE') {
+                        toast.error(t.transaction.template.duplicate)
+                      } else {
+                        toast.error(t.transaction.template.saveFailed)
+                      }
+                    }
+                  }}
+                >
+                  <LayoutTemplate className="size-4" />
+                  {t.transaction.template.makeTemplate}
+                </Button>
 
                 {isDirty ? (
                   <Button

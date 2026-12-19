@@ -355,6 +355,22 @@ export type InvestmentRecord = {
   utime: number
 }
 
+export interface TransactionTemplate {
+  id?: number
+  uid: string
+  name: string
+  type: 'income' | 'expense' | 'transfer'
+  amount: number
+  ctgUid?: string | null
+  categoryName?: string | null
+  assetUid: string
+  toAssetUid?: string | null
+  fee?: number
+  note?: string | null
+  createdAt: number
+  updatedAt: number
+}
+
 export class DompetkuDB extends Dexie {
   currencies!: Table<Currency, number>
   settings!: Table<Setting, number>
@@ -371,6 +387,7 @@ export class DompetkuDB extends Dexie {
   txTags!: Table<TxTag, number>
   investments!: Table<InvestmentAsset, number>
   investmentRecords!: Table<InvestmentRecord, number>
+  transactionTemplates!: Table<TransactionTemplate, number>
 
   constructor() {
     super('DompetkuDB')
@@ -600,6 +617,26 @@ export class DompetkuDB extends Dexie {
             delete r.isDel
           })
       })
+
+    // v13 — tambah tabel transactionTemplates untuk transaksi cepat yang sering berulang
+    this.version(13).stores({
+      currencies: 'id++, uid, ISO, IS_MAIN_CURRENCY',
+      settings: 'id++, uid, dataTypeKey',
+      categories: 'id++, uid, TYPE, STATUS, pUid',
+      assetGroups: 'id++, uid, TYPE, ORDERSEQ, ACC_GROUP_NAME, IS_DEL',
+      assets: 'id++, uid, groupUid, currencyUid, IS_DEL, IS_SHOW',
+      transactions:
+        'id++, uid, DO_TYPE, ZDATE, ctgUid, assetUid, IS_DEL, UTIME, MARK, RECUR_UID',
+      photos: 'id++, uid, txUid, IS_DEL',
+      budgets: 'id++, uid, targetUid, IS_TOTAL, IS_DEL, ORDER_SEQ',
+      budgetAmounts: 'id++, uid, budgetUid, BUDGET_PERIOD, IS_DEL',
+      repeats: 'id++, uid, NEXT_DATE, IS_DEL, REPEAT_TYPE, ORIGIN_TX_UID',
+      tags: 'id++, uid, isDel, orderSeq',
+      txTags: 'id++, uid, txUid, tagUid, isDel',
+      investments: 'id++, uid, isDel, createdAt',
+      investmentRecords: 'id++, uid, investmentUid, type, date',
+      transactionTemplates: 'id++, &uid, type, createdAt',
+    })
   }
 }
 
@@ -2617,4 +2654,66 @@ export async function updateInvestmentRecord(
 /** Hard delete permanen untuk catatan nilai investasi (tanpa isDel). */
 export async function deleteInvestmentRecord(uid: string): Promise<void> {
   await db.investmentRecords.where('uid').equals(uid).delete()
+}
+
+export async function getTransactionTemplates(): Promise<TransactionTemplate[]> {
+  const rows = await db.transactionTemplates.toArray()
+  return rows.sort((a, b) => b.createdAt - a.createdAt)
+}
+
+export async function createTransactionTemplate(input: {
+  name: string
+  type: 'income' | 'expense' | 'transfer'
+  amount: number
+  ctgUid?: string | null
+  categoryName?: string | null
+  assetUid: string
+  toAssetUid?: string | null
+  fee?: number
+  note?: string | null
+}): Promise<number> {
+  const normalizedCtg = input.type === 'transfer' ? null : (input.ctgUid ?? null)
+  const normalizedToAsset = input.type === 'transfer' ? (input.toAssetUid ?? null) : null
+  const normalizedFee = input.type === 'transfer' && input.fee && input.fee > 0 ? input.fee : 0
+  const normalizedNote = input.note?.trim() || null
+
+  const existing = await db.transactionTemplates.toArray()
+  const isDuplicate = existing.some((tpl) => {
+    const tplCtg = tpl.type === 'transfer' ? null : (tpl.ctgUid ?? null)
+    const tplToAsset = tpl.type === 'transfer' ? (tpl.toAssetUid ?? null) : null
+    const tplFee = tpl.type === 'transfer' && tpl.fee && tpl.fee > 0 ? tpl.fee : 0
+    const tplNote = tpl.note?.trim() || null
+    return (
+      tpl.type === input.type &&
+      tpl.amount === input.amount &&
+      tplCtg === normalizedCtg &&
+      tpl.assetUid === input.assetUid &&
+      tplToAsset === normalizedToAsset &&
+      tplFee === normalizedFee &&
+      tplNote === normalizedNote
+    )
+  })
+  if (isDuplicate) {
+    throw new Error('DUPLICATE_TEMPLATE')
+  }
+
+  const now = Date.now()
+  return db.transactionTemplates.add({
+    uid: genUid('tpl'),
+    name: input.name.trim() || input.categoryName || 'Template',
+    type: input.type,
+    amount: input.amount,
+    ctgUid: normalizedCtg,
+    categoryName: input.categoryName ?? null,
+    assetUid: input.assetUid,
+    toAssetUid: normalizedToAsset,
+    fee: normalizedFee > 0 ? normalizedFee : undefined,
+    note: normalizedNote,
+    createdAt: now,
+    updatedAt: now,
+  })
+}
+
+export async function deleteTransactionTemplate(uid: string): Promise<void> {
+  await db.transactionTemplates.where('uid').equals(uid).delete()
 }

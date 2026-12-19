@@ -320,12 +320,12 @@ export function DailyTransactionList({
                 tabIndex={onAddDate && !bulkMode ? 0 : undefined}
                 aria-label={`Tambah transaksi pada ${group.date}`}
               >
-                <span className="text-base sm:text-lg font-bold tabular-nums text-foreground leading-none">
+                <span className="text-base sm:text-lg font-extrabold tabular-nums text-foreground leading-none">
                   {String(date.getDate()).padStart(2, '0')}
                 </span>
                 <span
                   className={cn(
-                    'rounded px-1.5 py-0.5 text-[10px] sm:text-[11px] font-semibold leading-tight',
+                    'rounded px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold leading-tight',
                     date.getDay() === 0 && 'bg-red-500/15 text-red-600 dark:text-red-400',
                     date.getDay() === 6 && 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
                     date.getDay() !== 0 && date.getDay() !== 6 && 'bg-secondary text-muted-foreground',
@@ -333,7 +333,7 @@ export function DailyTransactionList({
                 >
                   {WEEKDAYS_SHORT[date.getDay()]}
                 </span>
-                <span className="text-[11px] sm:text-xs text-muted-foreground tabular-nums">
+                <span className="text-[11px] sm:text-xs font-semibold text-foreground/80 tabular-nums">
                   {formatMonthDotYear(group.date)}
                 </span>
               </h2>

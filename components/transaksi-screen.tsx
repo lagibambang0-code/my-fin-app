@@ -1,10 +1,12 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Filter, Plus, Search, Star } from 'lucide-react'
+import { Filter, LayoutTemplate, Plus, Search, Star } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { MonthNavigator, shiftMonth, type MonthValue } from '@/components/month-navigator'
 import { BookmarkScreen } from '@/components/bookmark-screen'
+import { TemplateSheet } from '@/components/template-sheet'
 import { TransactionCalendar } from '@/components/transaction-calendar'
 import { TransactionCloseBook } from '@/components/transaction-closebook'
 import { TransactionFilterSheet } from '@/components/transaction-filter-sheet'
@@ -20,6 +22,10 @@ import {
   type Category,
   type Currency,
   type Transaction,
+  type TransactionTemplate,
+  createTransaction,
+  deleteTransactionTemplate,
+  genUid,
   getAllAssets,
   getAllCategories,
   getAllTransactions,
@@ -27,6 +33,7 @@ import {
   getMainCurrency,
   getSettingByKey,
   getTransactionTagMap,
+  getTransactionTemplates,
   initDB,
   setTransactionBookmark,
   softDeleteTransaction,
@@ -75,6 +82,9 @@ export function TransaksiScreen() {
   const [headerFilterOpen, setHeaderFilterOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [bookmarkOpen, setBookmarkOpen] = useState(false)
+  const [fabMenuOpen, setFabMenuOpen] = useState(false)
+  const [templateSheetOpen, setTemplateSheetOpen] = useState(false)
+  const [templates, setTemplates] = useState<TransactionTemplate[]>([])
   const [swipeGesture, setSwipeGesture] = useState<'change_date' | 'change_tab' | 'none'>('change_date')
 
   const [formOpen, setFormOpen] = useState(false)
@@ -103,6 +113,7 @@ export function TransaksiScreen() {
         weekSetting,
         timeSetting,
         tagMap,
+        templateList,
       ] = await Promise.all([
         getAllTransactions(),
         db.assets.toArray() as Promise<Asset[]>,
@@ -113,6 +124,7 @@ export function TransaksiScreen() {
         getSettingByKey('week_start_day'),
         getSettingByKey('time_display_order'),
         getTransactionTagMap(),
+        getTransactionTemplates(),
       ])
       // Money Manager TxRepository.j: DO_TYPE in ('0', '1', '3') or 'income' / 'expense' / 'transfer'.
       // DO_TYPE '7' and '8' (balance adjustments) only show in asset detail ledger, not the main transaction feed.
@@ -124,6 +136,7 @@ export function TransaksiScreen() {
       setCategories(categoryList)
       setCurrency(main ?? null)
       setTagsMap(tagMap)
+      setTemplates(templateList)
       setShowTime(timeSetting?.ZDATA === '1' || timeSetting?.ZDATA === '3')
       setSwipeGesture((swipeSetting?.ZDATA as 'change_date' | 'change_tab' | 'none') ?? 'change_date')
       setWeekStartDay(weekSetting?.ZDATA !== undefined ? Number(weekSetting.ZDATA) : 1)
@@ -498,16 +511,60 @@ export function TransaksiScreen() {
         </div>
       ) : (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-offset)+0.75rem)] z-30 mx-auto w-full max-w-md px-4 md:max-w-3xl lg:max-w-5xl md:px-10">
-          <div className="flex justify-end">
+          {fabMenuOpen && (
+            <div
+              className="pointer-events-auto fixed inset-0 z-20"
+              aria-hidden="true"
+              onClick={() => setFabMenuOpen(false)}
+            />
+          )}
+          <div className="relative z-30 flex flex-col items-end gap-2.5">
+            {fabMenuOpen && (
+              <div
+                data-testid="trx-fab-menu"
+                className="pointer-events-auto flex flex-col items-end gap-2 animate-in fade-in slide-in-from-bottom-2 duration-150"
+              >
+                <Button
+                  type="button"
+                  variant="secondary"
+                  data-testid="trx-fab-template"
+                  onClick={() => {
+                    setFabMenuOpen(false)
+                    setTemplateSheetOpen(true)
+                  }}
+                  className="h-11 gap-2 rounded-full border bg-card px-4 text-sm font-semibold shadow-md hover:bg-secondary"
+                >
+                  <LayoutTemplate className="size-4 text-primary" />
+                  {t.transaction.template.title}
+                </Button>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  data-testid="trx-fab-new"
+                  onClick={() => {
+                    setFabMenuOpen(false)
+                    openAdd()
+                  }}
+                  className="h-11 gap-2 rounded-full border bg-card px-4 text-sm font-semibold shadow-md hover:bg-secondary"
+                >
+                  <Plus className="size-4 text-primary" />
+                  {t.transaction.template.newTransaction}
+                </Button>
+              </div>
+            )}
             <Button
               type="button"
               size="icon-lg"
               aria-label="Tambah transaksi"
+              aria-expanded={fabMenuOpen}
               data-testid="trx-fab"
-              onClick={() => openAdd()}
+              onClick={() => setFabMenuOpen((v) => !v)}
               className="pointer-events-auto size-14 rounded-full shadow-lg transition-transform duration-200 ease-out-quart hover:scale-[1.03] active:scale-95 [&_svg:not([class*='size-'])]:size-6"
             >
-              <Plus aria-hidden="true" />
+              <Plus
+                aria-hidden="true"
+                className={cn('transition-transform duration-150', fabMenuOpen && 'rotate-45')}
+              />
             </Button>
           </div>
         </div>
@@ -527,6 +584,10 @@ export function TransaksiScreen() {
           onSaved={handleSaved}
           onDeleted={handleDeleted}
           onOpenBookmarks={() => setBookmarkOpen(true)}
+          onOpenTemplates={() => setTemplateSheetOpen(true)}
+          onTemplateCreated={() => {
+            void getTransactionTemplates().then(setTemplates)
+          }}
           onCopy={(draft) => {
             setEditing(null)
             setCopyDraft(draft)
@@ -535,6 +596,109 @@ export function TransaksiScreen() {
           }}
         />
       )}
+      <TemplateSheet
+        open={templateSheetOpen}
+        templates={templates}
+        lookups={lookups}
+        onClose={() => setTemplateSheetOpen(false)}
+        onDelete={async (uid) => {
+          await deleteTransactionTemplate(uid)
+          const updated = await getTransactionTemplates()
+          setTemplates(updated)
+          toast.success(t.transaction.template.deleted)
+        }}
+        onSelect={async (tpl) => {
+          const now = new Date()
+          const dateStr = todayIso()
+          const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+          const mainUid = genUid('trx')
+          const nowMs = Date.now()
+          const doType = tpl.type === 'income' ? '0' : tpl.type === 'transfer' ? '3' : '1'
+          const asset = assets.find((a) => a.uid === tpl.assetUid)
+          const feeVal = tpl.type === 'transfer' && tpl.fee && tpl.fee > 0 ? tpl.fee : 0
+
+          try {
+            const baseTx = {
+              CARDDIVIDMONTH: null,
+              WDATE: `${dateStr} ${timeStr}`,
+              wtime: timeStr,
+              paid: null,
+              txUidTrans: null,
+              ZDATA: null,
+              SMS_RDATE: null,
+              cardDivideUid: null,
+              CARD_DIVIDE_MONTH_STR: null,
+              MARK: 0,
+              SMS_ORIGIN: null,
+              SMS_PARSE_CONTENT: null,
+              IS_DEL: 0,
+              UTIME: nowMs,
+              currencyUid: currency?.uid ?? 'IDR_IDR',
+              AMOUNT_ACCOUNT: Math.abs(tpl.amount),
+              lat: null,
+              lng: null,
+              gstd: null,
+              RECUR_UID: null,
+              RECUR_TYPE: null,
+              RECUR_FREQ: null,
+              INSTALLMENT_MONTHS: null,
+              isSynced: 0,
+              syncTime: 0,
+              syncVersion: 1,
+              txUidFee: null as string | null,
+              FEE: feeVal,
+              IN_ZMONEY: tpl.type === 'transfer' ? String(tpl.amount) : null,
+            }
+
+            await createTransaction({
+              ...baseTx,
+              uid: mainUid,
+              DO_TYPE: tpl.type,
+              ZMONEY: String(tpl.amount),
+              ZDATE: dateStr,
+              ZCONTENT: tpl.note || null,
+              ctgUid: tpl.type === 'transfer' ? '' : tpl.ctgUid || '',
+              CATEGORY_NAME: tpl.type === 'transfer' ? 'Transfer' : tpl.categoryName || '',
+              assetUid: tpl.assetUid,
+              ASSET_NIC: asset?.NIC_NAME ?? '',
+              toAssetUid: tpl.type === 'transfer' ? tpl.toAssetUid || null : null,
+              IN_ZMONEY: tpl.type === 'transfer' ? String(tpl.amount) : null,
+              FEE: tpl.type === 'transfer' ? feeVal : 0,
+            })
+
+            if (feeVal > 0) {
+              const feeUid = genUid('trx')
+              await createTransaction({
+                ...baseTx,
+                uid: feeUid,
+                DO_TYPE: 'expense',
+                ZMONEY: String(feeVal),
+                ZDATE: dateStr,
+                ZCONTENT: tpl.note ? `Biaya transfer: ${tpl.note}` : 'Biaya transfer',
+                ctgUid: '',
+                CATEGORY_NAME: 'Biaya transfer',
+                assetUid: tpl.assetUid,
+                ASSET_NIC: asset?.NIC_NAME ?? '',
+                toAssetUid: null,
+                IN_ZMONEY: null,
+                AMOUNT_ACCOUNT: Math.abs(feeVal),
+                FEE: 0,
+                txUidFee: mainUid,
+              })
+            }
+
+            setTemplateSheetOpen(false)
+            setFormOpen(false)
+            setEditing(null)
+            setCopyDraft(null)
+            await load()
+            toast.success(t.transaction.template.applied)
+          } catch (error) {
+            console.error('Gagal memakai template', error)
+            toast.error(t.transaction.template.applyFailed)
+          }
+        }}
+      />
       <BookmarkScreen
         open={bookmarkOpen}
         transactions={bookmarks}
