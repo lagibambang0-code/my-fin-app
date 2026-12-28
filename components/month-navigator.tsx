@@ -11,7 +11,7 @@ export { MONTHS, shiftMonth }
 export type { MonthValue }
 
 const iconButton =
-  'flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:size-10'
+  'flex size-9 items-center justify-center rounded-[12px] text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 md:size-10'
 
 type MonthNavigatorProps = {
   value: MonthValue
@@ -88,8 +88,8 @@ export function MonthNavigator({ value, today, onChange, variant = 'month' }: Mo
         aria-label={`${isYear ? 'Pilih tahun' : 'Pilih bulan'}, saat ini ${fullLabel}`}
         data-testid="month-navigator-label"
         className={cn(
-          'flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-sm font-semibold tracking-tight tabular-nums transition-colors duration-200 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:py-1.5 sm:text-base md:gap-2 md:px-4 md:py-2 md:text-xl md:font-bold',
-          open && 'bg-secondary',
+          'flex items-center gap-1.5 rounded-[12px] px-2.5 py-1 text-sm font-semibold tracking-tight tabular-nums transition-colors duration-200 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 sm:px-3 sm:py-1.5 sm:text-base md:gap-2 md:px-4 md:py-2 md:text-xl md:font-bold',
+          open && 'bg-muted',
         )}
       >
         <span aria-live="polite">{label}</span>
@@ -117,9 +117,9 @@ export function MonthNavigator({ value, today, onChange, variant = 'month' }: Mo
           id={popupId}
           role="dialog"
           aria-label={isYear ? 'Pilih tahun' : 'Pilih bulan dan tahun'}
-          className="absolute top-full left-0 z-40 mt-3 w-[min(20rem,calc(100vw-2.5rem))] rounded-3xl border bg-popover p-3 text-popover-foreground shadow-xl animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200 ease-out-quart md:w-[32rem] md:p-4"
+          className="absolute top-full left-0 z-40 mt-3 w-[min(20rem,calc(100vw-2.5rem))] rounded-[12px] border border-border/60 bg-popover p-3 text-popover-foreground shadow-xl animate-in fade-in zoom-in-95 slide-in-from-top-2 duration-200 ease-out-quart md:w-[32rem] md:p-4"
         >
-          <div className="mb-3 flex items-center justify-between border-b pb-3 md:mb-4 md:pb-4">
+          <div className="mb-3 flex items-center justify-between border-b border-border/40 pb-3 md:mb-4 md:pb-4">
             <button
               type="button"
               onClick={() => setPickerYear((year) => year - (isYear ? 12 : 1))}
@@ -159,10 +159,10 @@ export function MonthNavigator({ value, today, onChange, variant = 'month' }: Mo
                       aria-pressed={isSelected}
                       aria-label={String(year)}
                       className={cn(
-                        'relative flex h-11 w-full items-center justify-center rounded-xl text-xs font-medium tabular-nums transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-12 md:text-sm',
+                        'relative flex h-11 w-full items-center justify-center rounded-[12px] text-xs font-medium tabular-nums transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 md:h-12 md:text-sm',
                         isSelected
                           ? 'bg-primary text-primary-foreground shadow-sm'
-                          : 'hover:bg-secondary hover:text-foreground',
+                          : 'hover:bg-muted hover:text-foreground',
                         !isSelected && isCurrent && 'text-primary',
                       )}
                     >
@@ -191,10 +191,10 @@ export function MonthNavigator({ value, today, onChange, variant = 'month' }: Mo
                       aria-pressed={isSelected}
                       aria-label={`${month.full} ${pickerYear}`}
                       className={cn(
-                        'relative flex h-11 w-full items-center justify-center rounded-xl text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-12 md:text-sm',
+                        'relative flex h-11 w-full items-center justify-center rounded-[12px] text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 md:h-12 md:text-sm',
                         isSelected
                           ? 'bg-primary text-primary-foreground shadow-sm'
-                          : 'hover:bg-secondary hover:text-foreground',
+                          : 'hover:bg-muted hover:text-foreground',
                         !isSelected && isCurrent && 'text-primary',
                       )}
                     >

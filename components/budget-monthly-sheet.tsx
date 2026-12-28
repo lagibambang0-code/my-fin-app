@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, HelpCircle, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { FullScreenSheet } from '@/components/ui/overlay'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { BudgetAmountSheet } from '@/components/budget-amount-sheet'
 import type { Budget, Category, Currency } from '@/lib/db'
 import { setBudgetMonthAmount, updateBudgetBase } from '@/lib/db'
@@ -88,73 +88,85 @@ export function BudgetMonthlySheet({
 
   return (
     <>
-      <FullScreenSheet open={open} onClose={onClose} testId="budget-monthly" variant="drawer">
-        <header className="flex items-center gap-2 border-b px-3 py-2.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="budget-monthly-back"
-            onClick={onClose}
-          >
-            <ChevronLeft aria-hidden="true" className="size-5" />
-          </Button>
-          <h1
-            className="min-w-0 flex-1 truncate text-base font-bold tracking-tight"
-            data-testid="budget-monthly-title"
-          >
-            {name}
-          </h1>
-          <div className="flex items-center gap-1">
+      <Drawer
+        open={open}
+        swipeDirection="down"
+        showSwipeHandle
+        onOpenChange={(v) => {
+          if (!v) onClose()
+        }}
+      >
+        <DrawerContent
+          data-testid="budget-monthly"
+          className="mx-auto max-w-md border-border/50 bg-card dark:border-[#2a2a2e] dark:bg-[#18181b]"
+        >
+          <DrawerHeader className="flex flex-row items-center justify-between gap-2 border-b border-border/40 px-4 pb-3 text-left dark:border-[#2a2a2e]">
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Tahun sebelumnya"
-              data-testid="budget-year-prev"
-              onClick={() => setYear((y) => y - 1)}
+              aria-label="Kembali"
+              data-testid="budget-monthly-back"
+              onClick={onClose}
+              className="rounded-xl"
             >
-              <ChevronLeft aria-hidden="true" className="size-4" />
+              <ChevronLeft aria-hidden="true" className="size-5" />
             </Button>
-            <span className="text-sm font-semibold tabular-nums" data-testid="budget-year">
-              {year}
-            </span>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Tahun berikutnya"
-              data-testid="budget-year-next"
-              onClick={() => setYear((y) => y + 1)}
+            <DrawerTitle
+              className="min-w-0 flex-1 truncate text-base font-bold tracking-tight"
+              data-testid="budget-monthly-title"
             >
-              <ChevronRight aria-hidden="true" className="size-4" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Hapus anggaran"
-              data-testid="budget-delete"
-              onClick={() => setConfirmOpen(true)}
-            >
-              <Trash2 aria-hidden="true" className="size-4 text-destructive" />
-            </Button>
-          </div>
-        </header>
+              {name}
+            </DrawerTitle>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Tahun sebelumnya"
+                data-testid="budget-year-prev"
+                onClick={() => setYear((y) => y - 1)}
+              >
+                <ChevronLeft aria-hidden="true" className="size-4" />
+              </Button>
+              <span className="text-sm font-semibold tabular-nums" data-testid="budget-year">
+                {year}
+              </span>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Tahun berikutnya"
+                data-testid="budget-year-next"
+                onClick={() => setYear((y) => y + 1)}
+              >
+                <ChevronRight aria-hidden="true" className="size-4" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Hapus anggaran"
+                data-testid="budget-delete"
+                onClick={() => setConfirmOpen(true)}
+              >
+                <Trash2 aria-hidden="true" className="size-4 text-destructive" />
+              </Button>
+            </div>
+          </DrawerHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto pb-8">
+          <div className="max-h-[75dvh] overflow-y-auto pb-8">
           <div className="mx-auto w-full max-w-lg space-y-4 px-4 py-4">
-            <div className="flex items-start gap-2 rounded-xl border border-dashed px-3 py-3 text-xs text-muted-foreground">
-              <HelpCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-              <p>
-                {t.budget.baseBudgetHelp}
-              </p>
+            <div className="flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/10 p-4 text-xs text-muted-foreground dark:border-[#2a2a2e] dark:bg-[#18181b] dark:text-[#a1a1aa]">
+              <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+                <HelpCircle aria-hidden="true" className="size-4" />
+              </div>
+              <p className="leading-relaxed">{t.budget.baseBudgetHelp}</p>
             </div>
 
             <button
               type="button"
               data-testid="budget-base-row"
               onClick={() => setPad({ kind: 'base' })}
-              className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border/50 bg-card px-4 py-3.5 text-left shadow-xs transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-[#2a2a2e] dark:bg-[#18181b] dark:hover:bg-[#27272a]/40"
             >
-              <span className="text-sm">{t.budget.baseBudget}</span>
+              <span className="text-sm font-semibold">{t.budget.baseBudget}</span>
               <span
                 className="text-sm font-semibold tabular-nums"
                 data-testid="budget-base-value"
@@ -163,7 +175,7 @@ export function BudgetMonthlySheet({
               </span>
             </button>
 
-            <div className="rounded-2xl border bg-card">
+            <div className="overflow-hidden rounded-2xl border border-border/50 bg-card shadow-xs dark:border-[#2a2a2e] dark:bg-[#18181b]">
               {Array.from({ length: 12 }, (_, i) => 11 - i).map((m, index) => {
                 const amount = budgetAmountFor(budget, overrides, year, m)
                 const customized = budgetMonthCustomized(budget, overrides, year, m)
@@ -175,9 +187,9 @@ export function BudgetMonthlySheet({
                     data-testid={`budget-month-row-${m}`}
                     onClick={() => setPad({ kind: 'month', month: m })}
                     className={cn(
-                      'flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                      index > 0 && 'border-t',
-                      isCurrent && 'bg-primary/5',
+                      'flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-[#27272a]/40',
+                      index > 0 && 'border-t border-border/30 dark:border-[#2a2a2e]',
+                      isCurrent && 'bg-primary/5 dark:bg-primary/10',
                     )}
                   >
                     <span
@@ -209,20 +221,23 @@ export function BudgetMonthlySheet({
               })}
             </div>
           </div>
-        </div>
+          </div>
+        </DrawerContent>
+      </Drawer>
 
-        <BudgetAmountSheet
-          open={pad !== null}
-          title={padTitle}
-          initial={padInitial}
-          currency={currency}
-          onClose={() => setPad(null)}
-          onSubmit={savePad}
-        />
-      </FullScreenSheet>
+      <BudgetAmountSheet
+        open={pad !== null}
+        title={padTitle}
+        initial={padInitial}
+        currency={currency}
+        onClose={() => setPad(null)}
+        onSubmit={savePad}
+      />
 
       <ConfirmDialog
         open={confirmOpen}
+        variant="stitch"
+        icon="trash"
         title={t.budget.deleteConfirmTitle}
         description={t.budget.deleteConfirmDesc}
         confirmLabel={t.common.confirm}

@@ -1,8 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronLeft, GripVertical } from 'lucide-react'
+import { ArrowDown, ArrowUp, GripVertical } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import {
   type Asset,
@@ -74,39 +75,36 @@ export function AssetReorderScreen({ open, onClose, onChanged }: ReorderScreenPr
 
   return (
     <FullScreenSheet open={open} testId="asset-reorder">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/80 px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
-        <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">
-          Ubah urutan aset
-        </h1>
-      </header>
+      <PageHeader
+        title="Ubah urutan aset"
+        onBack={onClose}
+        backLabel="Kembali"
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg px-4 py-4">
+        <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
           {buckets.map(({ group, items }) => (
-            <section key={group.uid} className="mb-4">
-              <h2 className="mb-1 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <section key={group.uid}>
+              <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {group.ACC_GROUP_NAME}
               </h2>
-              <ul className="space-y-1">
+              <ul className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
                 {items.map((asset, index) => (
                   <li
                     key={asset.uid}
                     data-testid={`reorder-row-${asset.NIC_NAME}`}
                     onDragOver={(e) => e.preventDefault()}
                     onDrop={() => dropOn(group.uid, index)}
-                    className="flex items-center gap-2 rounded-xl border bg-card p-2 pl-3"
+                    className="flex items-center gap-2 px-4 py-3"
                   >
-                    <span className="min-w-0 flex-1 truncate text-sm">{asset.NIC_NAME}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{asset.NIC_NAME}</span>
                     <Button
                       variant="ghost"
                       size="icon-xs"
                       aria-label={`Naikkan ${asset.NIC_NAME}`}
                       disabled={index === 0}
                       onClick={() => move(group.uid, index, -1)}
-                      className="text-muted-foreground"
+                      className="rounded-full text-muted-foreground hover:bg-muted"
                     >
                       <ArrowUp className="size-3.5" />
                     </Button>
@@ -116,7 +114,7 @@ export function AssetReorderScreen({ open, onClose, onChanged }: ReorderScreenPr
                       aria-label={`Turunkan ${asset.NIC_NAME}`}
                       disabled={index === items.length - 1}
                       onClick={() => move(group.uid, index, 1)}
-                      className="text-muted-foreground"
+                      className="rounded-full text-muted-foreground hover:bg-muted"
                     >
                       <ArrowDown className="size-3.5" />
                     </Button>

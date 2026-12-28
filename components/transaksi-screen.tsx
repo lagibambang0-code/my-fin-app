@@ -8,7 +8,7 @@ import { MonthNavigator, shiftMonth, type MonthValue } from '@/components/month-
 import { BookmarkScreen } from '@/components/bookmark-screen'
 import { TemplateSheet } from '@/components/template-sheet'
 import { TransactionCalendar } from '@/components/transaction-calendar'
-import { TransactionCloseBook } from '@/components/transaction-closebook'
+import { TransactionClosebook } from '@/components/transaction-closebook'
 import { TransactionFilterSheet } from '@/components/transaction-filter-sheet'
 import { TransactionForm, type TransactionDraft } from '@/components/transaction-form'
 import { DailyTransactionList, type Lookups } from '@/components/transaction-list'
@@ -99,7 +99,6 @@ export function TransaksiScreen() {
   const [weekStartDay, setWeekStartDay] = useState<number>(1)
   const swipeStart = useRef<{ x: number; y: number } | null>(null)
 
-
   const load = useCallback(async () => {
     try {
       await initDB()
@@ -126,8 +125,6 @@ export function TransaksiScreen() {
         getTransactionTagMap(),
         getTransactionTemplates(),
       ])
-      // Money Manager TxRepository.j: DO_TYPE in ('0', '1', '3') or 'income' / 'expense' / 'transfer'.
-      // DO_TYPE '7' and '8' (balance adjustments) only show in asset detail ledger, not the main transaction feed.
       const operationalTxs = transactions.filter(
         (t) => t.DO_TYPE !== '7' && t.DO_TYPE !== '8' && t.DO_TYPE !== 'adjustment' && t.DO_TYPE !== '4',
       )
@@ -171,6 +168,7 @@ export function TransaksiScreen() {
       window.removeEventListener('dompetku:settings-changed', onSettingsChanged)
     }
   }, [load])
+
   const lookups: Lookups = useMemo(
     () => ({
       categories: new Map(categories.map((category) => [category.uid, category])),
@@ -213,8 +211,8 @@ export function TransaksiScreen() {
   const openAdd = (targetDate?: string) => {
     setEditing(null)
     if (targetDate) {
-      const today = todayIso()
-      const isPast = targetDate < today
+      const todayValue = todayIso()
+      const isPast = targetDate < todayValue
       const now = new Date()
       const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
       setCopyDraft({
@@ -235,7 +233,6 @@ export function TransaksiScreen() {
         recurType: null,
         recurFreq: null,
         installmentMonths: null,
-        // Custom time field on draft: if past date use 20:55, otherwise current time
         time: isPast ? '20:55' : currentTime,
       } as unknown as TransactionDraft)
     } else {
@@ -244,6 +241,7 @@ export function TransaksiScreen() {
     setFormKey((key) => key + 1)
     setFormOpen(true)
   }
+
   const openEdit = (tx: Transaction) => {
     setEditing(tx)
     setCopyDraft(null)
@@ -275,6 +273,7 @@ export function TransaksiScreen() {
     }
     await load()
   }
+
   const enterBulkMode = (tx: Transaction) => {
     setBulkMode(true)
     setBulkSelected(new Set([tx.uid]))
@@ -303,7 +302,6 @@ export function TransaksiScreen() {
     await load()
   }
 
-
   const handleSwipeDown = (event: React.PointerEvent<HTMLElement>) => {
     swipeStart.current = { x: event.clientX, y: event.clientY }
   }
@@ -313,15 +311,7 @@ export function TransaksiScreen() {
     const dx = event.clientX - swipeStart.current.x
     const dy = event.clientY - swipeStart.current.y
     swipeStart.current = null
-    // Horizontal intent only: ignore mostly-vertical drags (list scrolling).
     if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy) * 1.5) return
-
-    // "Geser" default per PRD-06 §2.7 is "Ubah tanggal": the gesture moves the
-    // period. Bulanan shows whole years, so it steps a year at a time.
-    // Direction follows the finger (list-paging): swipe right→left pulls the
-    // next period in, swipe left→right goes back one period.
-    // Respect the user's swipe_gesture setting: 'none' disables the gesture,
-    // 'change_tab' would switch tabs (not yet wired at this level).
     if (swipeGesture === 'none') return
     const delta = dx < 0 ? 1 : -1
     setPeriod((value) =>
@@ -333,7 +323,7 @@ export function TransaksiScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/85 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 backdrop-blur-xl md:px-10 md:pt-6">
+      <header className="sticky top-0 z-30 flex flex-col gap-3 bg-card/95 px-5 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 shadow-sm backdrop-blur-md dark:border-b dark:border-border/60 dark:shadow-none md:px-10 md:pt-5">
         <div className="flex items-center justify-between gap-2">
           <MonthNavigator
             value={period}
@@ -345,6 +335,7 @@ export function TransaksiScreen() {
             <Button
               variant="ghost"
               size="icon"
+              className="size-10 rounded-full hover:bg-muted active:scale-95"
               aria-label="Bookmark"
               data-testid="trx-header-bookmark"
               onClick={() => setBookmarkOpen(true)}
@@ -354,6 +345,7 @@ export function TransaksiScreen() {
             <Button
               variant="ghost"
               size="icon"
+              className="size-10 rounded-full hover:bg-muted active:scale-95"
               aria-label="Cari transaksi"
               data-testid="trx-header-search"
               onClick={() => setSearchOpen(true)}
@@ -363,11 +355,14 @@ export function TransaksiScreen() {
             <Button
               variant="ghost"
               size="icon"
+              className={cn(
+                'size-10 rounded-full hover:bg-muted active:scale-95',
+                filterActive && 'text-primary',
+              )}
               aria-label="Filter transaksi"
               aria-pressed={filterActive}
               data-testid="trx-header-filter"
               onClick={() => setHeaderFilterOpen(true)}
-              className={cn(filterActive && 'text-primary')}
             >
               <Filter className="size-4.5" />
             </Button>
@@ -377,7 +372,7 @@ export function TransaksiScreen() {
         <div
           role="tablist"
           aria-label="Tampilan transaksi"
-          className="-mx-1 mt-3 flex gap-0.5 overflow-x-auto px-1 pb-1 sm:gap-1"
+          className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5"
         >
           {views.map((item) => (
             <button
@@ -388,10 +383,10 @@ export function TransaksiScreen() {
               data-testid={`trx-view-${item.id}`}
               onClick={() => setView(item.id)}
               className={cn(
-                'shrink-0 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:py-1.5 sm:text-sm',
+                'shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 sm:text-sm',
                 view === item.id
                   ? 'bg-primary text-primary-foreground shadow-sm'
-                  : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
               {item.label}
@@ -400,7 +395,7 @@ export function TransaksiScreen() {
         </div>
 
         <dl
-          className="mt-3 grid grid-cols-3 gap-1.5 sm:gap-2 rounded-2xl border bg-card p-2.5 sm:p-3"
+          className="grid grid-cols-3 gap-2 rounded-[12px] border border-border/60 bg-background/60 p-3"
           data-testid="trx-summary"
         >
           <SummaryCell
@@ -427,7 +422,7 @@ export function TransaksiScreen() {
 
       <section
         data-testid="trx-content"
-        className="flex flex-1 touch-pan-y flex-col px-4 pt-3 pb-4 md:px-10"
+        className="flex flex-1 touch-pan-y flex-col px-5 py-6 md:px-10"
         onPointerDown={handleSwipeDown}
         onPointerUp={handleSwipeUp}
         onPointerCancel={() => {
@@ -440,13 +435,18 @@ export function TransaksiScreen() {
           <div
             role="alert"
             data-testid="trx-load-error"
-            className="flex flex-col items-center gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 px-6 py-10 text-center"
+            className="flex flex-col items-center gap-3 rounded-[12px] border border-destructive/40 bg-destructive/5 px-6 py-10 text-center"
           >
             <p className="text-sm font-semibold text-destructive">Gagal memuat transaksi</p>
             <p className="text-xs text-muted-foreground">
               Periksa koneksi lalu coba muat ulang data.
             </p>
-            <Button variant="outline" size="sm" onClick={() => load()}>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-[12px]"
+              onClick={() => load()}
+            >
               Coba lagi
             </Button>
           </div>
@@ -475,7 +475,7 @@ export function TransaksiScreen() {
         ) : view === 'monthly' ? (
           <TransactionMonthly year={period.year} transactions={yearRows} lookups={lookups} />
         ) : (
-          <TransactionCloseBook
+          <TransactionClosebook
             year={period.year}
             month={period.month}
             transactions={periodRows}
@@ -488,8 +488,8 @@ export function TransaksiScreen() {
 
       {/* FAB — parked just above the bottom navigation */}
       {bulkMode ? (
-        <div className="fixed inset-x-0 bottom-[calc(var(--nav-offset)+0.75rem)] z-30 mx-auto w-full max-w-md px-4 md:max-w-3xl lg:max-w-5xl md:px-10">
-          <div className="flex items-center justify-between rounded-2xl border border-destructive/30 bg-card p-3 shadow-xl backdrop-blur-md">
+        <div className="fixed inset-x-0 bottom-[calc(var(--nav-offset)+0.75rem)] z-30 mx-auto w-full max-w-md px-5 md:max-w-3xl md:px-10 lg:max-w-5xl">
+          <div className="flex items-center justify-between rounded-[12px] border border-destructive/30 bg-card p-3 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold text-foreground">
                 {bulkSelected.size} dipilih
@@ -501,6 +501,7 @@ export function TransaksiScreen() {
             <Button
               variant="destructive"
               size="sm"
+              className="rounded-[12px]"
               disabled={bulkSelected.size === 0}
               data-testid="trx-bulk-delete"
               onClick={handleBulkDelete}
@@ -510,7 +511,7 @@ export function TransaksiScreen() {
           </div>
         </div>
       ) : (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-offset)+0.75rem)] z-30 mx-auto w-full max-w-md px-4 md:max-w-3xl lg:max-w-5xl md:px-10">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-offset)+0.75rem)] z-30 mx-auto w-full max-w-md px-5 md:max-w-3xl md:px-10 lg:max-w-5xl">
           {fabMenuOpen && (
             <div
               className="pointer-events-auto fixed inset-0 z-20"
@@ -532,7 +533,7 @@ export function TransaksiScreen() {
                     setFabMenuOpen(false)
                     setTemplateSheetOpen(true)
                   }}
-                  className="h-11 gap-2 rounded-full border bg-card px-4 text-sm font-semibold shadow-md hover:bg-secondary"
+                  className="h-11 gap-2 rounded-full border border-border/60 bg-card px-4 text-sm font-semibold text-foreground shadow-md hover:bg-muted"
                 >
                   <LayoutTemplate className="size-4 text-primary" />
                   {t.transaction.template.title}
@@ -545,7 +546,7 @@ export function TransaksiScreen() {
                     setFabMenuOpen(false)
                     openAdd()
                   }}
-                  className="h-11 gap-2 rounded-full border bg-card px-4 text-sm font-semibold shadow-md hover:bg-secondary"
+                  className="h-11 gap-2 rounded-full border border-border/60 bg-card px-4 text-sm font-semibold text-foreground shadow-md hover:bg-muted"
                 >
                   <Plus className="size-4 text-primary" />
                   {t.transaction.template.newTransaction}
@@ -559,7 +560,7 @@ export function TransaksiScreen() {
               aria-expanded={fabMenuOpen}
               data-testid="trx-fab"
               onClick={() => setFabMenuOpen((v) => !v)}
-              className="pointer-events-auto size-14 rounded-full shadow-lg transition-transform duration-200 ease-out-quart hover:scale-[1.03] active:scale-95 [&_svg:not([class*='size-'])]:size-6"
+              className="pointer-events-auto size-14 rounded-full shadow-lg transition-transform duration-200 hover:scale-[1.03] active:scale-95 [&_svg:not([class*='size-'])]:size-6"
             >
               <Plus
                 aria-hidden="true"
@@ -596,6 +597,7 @@ export function TransaksiScreen() {
           }}
         />
       )}
+
       <TemplateSheet
         open={templateSheetOpen}
         templates={templates}
@@ -613,7 +615,6 @@ export function TransaksiScreen() {
           const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
           const mainUid = genUid('trx')
           const nowMs = Date.now()
-          const doType = tpl.type === 'income' ? '0' : tpl.type === 'transfer' ? '3' : '1'
           const asset = assets.find((a) => a.uid === tpl.assetUid)
           const feeVal = tpl.type === 'transfer' && tpl.fee && tpl.fee > 0 ? tpl.fee : 0
 
@@ -699,6 +700,7 @@ export function TransaksiScreen() {
           }
         }}
       />
+
       <BookmarkScreen
         open={bookmarkOpen}
         transactions={bookmarks}
@@ -751,7 +753,7 @@ function SummaryCell({
 
   return (
     <div className="min-w-0">
-      <dt className="truncate text-[10px] sm:text-xs text-muted-foreground">{label}</dt>
+      <dt className="truncate text-[10px] font-medium text-muted-foreground sm:text-xs">{label}</dt>
       <dd
         data-testid={testId}
         title={formatted}
@@ -762,7 +764,7 @@ function SummaryCell({
             : isLong
             ? 'text-[11px] sm:text-[12px] md:text-base'
             : 'text-xs sm:text-sm md:text-base',
-          emphasis && 'text-primary',
+          emphasis ? 'text-primary' : 'text-foreground',
           value < 0 && 'text-destructive',
         )}
       >

@@ -20,7 +20,6 @@ import { formatCurrency, formatShortDate, todayIso } from '@/lib/format'
 import { summarize } from '@/lib/transaction-utils'
 import {
   STATS_MODES,
-  STATS_MODE_LABEL,
   STATS_MODE_NOUN,
   calculateAverages,
   categoryBreakdown,
@@ -55,7 +54,7 @@ type ReportType = 'income' | 'expense'
 
 const SWIPE_THRESHOLD = 50
 
-/** Tab "Statistik" (PRD-13): laporan per kategori + drill-down per kategori. */
+/** Tab "Statistik" V2 (PRD-13): laporan per kategori + drill-down per kategori. */
 export function StatistikScreen() {
   const router = useRouter()
   const { t } = useTranslation()
@@ -157,13 +156,11 @@ export function StatistikScreen() {
     [all, range.from, range.to],
   )
 
-  // Seluruh kategori pengeluaran/pendapatan yang ada di periode ini (sebelum disaring pilihan user)
   const availableCategoryStats = useMemo(
     () => categoryBreakdown(rangeRows, type, categoryMap),
     [rangeRows, type, categoryMap],
   )
 
-  // Menyaring transaksi berdasarkan kategori yang dipilih user
   const activeRangeRows = useMemo(() => {
     if (!selectedCategoryUids) return rangeRows
     const allowed = new Set(selectedCategoryUids)
@@ -253,8 +250,8 @@ export function StatistikScreen() {
 
   const openAdd = (targetDate: string, categoryUid?: string, categoryName?: string) => {
     setEditing(null)
-    const today = todayIso()
-    const isPast = targetDate < today
+    const todayIsoValue = todayIso()
+    const isPast = targetDate < todayIsoValue
     const now = new Date()
     const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
     setCopyDraft({
@@ -295,9 +292,6 @@ export function StatistikScreen() {
     const dy = event.clientY - swipeStart.current.y
     swipeStart.current = null
     if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy) * 1.5) return
-    // Same "Geser → Ubah tanggal" behaviour as the Transaksi tab (PRD-06 §2.7):
-    // swipe right→left steps forward, swipe left→right steps back.
-    // Respect the user's swipe_gesture setting ('none' disables the gesture).
     if (swipeGesture === 'none') return
     step(dx < 0 ? 1 : -1)
   }
@@ -306,6 +300,7 @@ export function StatistikScreen() {
     <Button
       variant="ghost"
       size="icon-sm"
+      className="size-8 rounded-full hover:bg-muted"
       aria-label="Periode sebelumnya"
       data-testid="stats-prev"
       onClick={() => step(-1)}
@@ -317,6 +312,7 @@ export function StatistikScreen() {
     <Button
       variant="ghost"
       size="icon-sm"
+      className="size-8 rounded-full hover:bg-muted"
       aria-label="Periode selanjutnya"
       data-testid="stats-next"
       onClick={() => step(1)}
@@ -327,9 +323,9 @@ export function StatistikScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/85 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3 backdrop-blur-xl md:px-10 md:pt-6">
+      <header className="sticky top-0 z-30 flex min-h-16 w-full items-center justify-between gap-2 bg-card/95 px-5 pt-[env(safe-area-inset-top)] shadow-sm backdrop-blur-md dark:border-b dark:border-border/60 dark:shadow-none md:px-10">
         <h1 className="sr-only">Statistik</h1>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex w-full items-center justify-between gap-2">
           {state.mode === 'monthly' ? (
             <MonthNavigator
               value={state.anchor}
@@ -348,7 +344,7 @@ export function StatistikScreen() {
               {prevButton}
               <span
                 data-testid="stats-period-label"
-                className="truncate px-1 text-xs font-semibold tabular-nums sm:text-sm md:text-base"
+                className="truncate px-1 text-xs font-semibold tabular-nums text-foreground sm:text-sm md:text-base"
               >
                 {range.label}
               </span>
@@ -359,16 +355,14 @@ export function StatistikScreen() {
               type="button"
               data-testid="stats-period-button"
               onClick={() => setPeriodOpen(true)}
-              className="flex min-w-0 items-center gap-1.5 rounded-xl px-2 py-1 text-xs font-semibold tabular-nums transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-2.5 sm:py-1.5 sm:text-sm"
+              className="flex min-w-0 items-center gap-1.5 rounded-[12px] px-2.5 py-1.5 text-xs font-semibold tabular-nums text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 sm:text-sm"
             >
               <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-              <span className="truncate">
-                {range.label}
-              </span>
+              <span className="truncate">{range.label}</span>
             </button>
           )}
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1.5">
             <Button
               variant={selectedCategoryUids ? 'secondary' : 'ghost'}
               size="sm"
@@ -376,12 +370,12 @@ export function StatistikScreen() {
               aria-label="Filter kategori"
               onClick={() => setCategoryFilterOpen(true)}
               className={cn(
-                'shrink-0 gap-1.5 px-2 text-xs font-semibold sm:px-2.5 md:text-sm',
+                'h-9 shrink-0 gap-1.5 rounded-[12px] px-2.5 text-xs font-semibold md:text-sm',
                 selectedCategoryUids &&
                   'border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20',
               )}
             >
-              <Filter className="size-3.5" />
+              <Filter className="size-3.5" aria-hidden="true" />
               <span>{selectedCategoryUids ? `${selectedCategoryUids.length}` : 'Filter'}</span>
             </Button>
 
@@ -391,7 +385,7 @@ export function StatistikScreen() {
               data-testid="stats-mode-button"
               aria-haspopup="dialog"
               onClick={() => setModeOpen(true)}
-              className="shrink-0 gap-1 text-xs font-semibold md:text-sm"
+              className="h-9 shrink-0 gap-1 rounded-[12px] text-xs font-semibold md:text-sm"
             >
               {t.stats.modes[state.mode]}
               <ChevronDown aria-hidden="true" className="size-3.5 text-muted-foreground" />
@@ -402,14 +396,17 @@ export function StatistikScreen() {
 
       <section
         data-testid="stats-content"
-        className="flex flex-1 touch-pan-y flex-col gap-3 px-4 pt-3 pb-4 md:px-10"
+        className="flex flex-1 touch-pan-y flex-col gap-4 px-5 py-6 md:px-10"
         onPointerDown={handleSwipeDown}
         onPointerUp={handleSwipeUp}
         onPointerCancel={() => {
           swipeStart.current = null
         }}
       >
-        <div className="grid grid-cols-2 gap-1 rounded-2xl border bg-card p-1">
+        <div
+          role="tablist"
+          className="grid grid-cols-2 gap-1 rounded-[12px] border border-border/60 bg-card p-1 shadow-sm"
+        >
           {(['income', 'expense'] as const).map((id) => {
             const active = type === id
             const total = id === 'income' ? totals.income : totals.expense
@@ -425,18 +422,18 @@ export function StatistikScreen() {
                   setSelectedCategoryUids(null)
                 }}
                 className={cn(
-                  'flex flex-col items-start gap-0.5 rounded-xl px-3 py-2 text-left transition-colors duration-200',
+                  'flex flex-col items-start gap-0.5 rounded-[10px] px-3 py-2 text-left transition-colors duration-200',
                   active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-secondary',
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-muted/60',
                 )}
               >
-                <span className="text-[11px] sm:text-xs font-medium">
+                <span className="text-[11px] font-medium sm:text-xs">
                   {id === 'income' ? t.stats.income : t.stats.expense}
                 </span>
                 <span
                   data-testid={`stats-total-${id}`}
-                  className="text-xs sm:text-sm font-semibold tabular-nums"
+                  className="text-xs font-semibold tabular-nums sm:text-sm"
                 >
                   {formatCurrency(total, currency)}
                 </span>
@@ -448,7 +445,7 @@ export function StatistikScreen() {
         {selectedCategoryUids && (
           <div
             data-testid="stats-filter-active-chip"
-            className="flex items-center justify-between rounded-xl border bg-secondary/80 px-3 py-1.5 text-xs"
+            className="flex items-center justify-between rounded-[12px] border border-border/60 bg-card px-4 py-2 text-xs shadow-sm"
           >
             <span className="text-muted-foreground">
               Menampilkan <b className="text-foreground">{selectedCategoryUids.length}</b> dari {availableCategoryStats.length} kategori
@@ -467,15 +464,15 @@ export function StatistikScreen() {
         {/* 1. Metrik Rata-rata Harian & Rata-rata Asli */}
         <div
           data-testid="stats-averages-card"
-          className="grid grid-cols-2 gap-2 rounded-2xl border bg-card p-3 shadow-xs"
+          className="grid grid-cols-2 gap-2 rounded-[12px] border border-border/60 bg-card p-4 shadow-sm"
         >
-          <div className="flex flex-col gap-0.5 border-r pr-2">
+          <div className="flex flex-col gap-0.5 border-r border-border/40 pr-3">
             <span className="text-[11px] font-medium text-muted-foreground">
               {t.stats.dailyAverage}
             </span>
             <span
               data-testid="stats-daily-average-value"
-              className="text-xs sm:text-sm font-bold tabular-nums text-foreground"
+              className="text-xs font-bold text-foreground tabular-nums sm:text-sm"
             >
               {formatCurrency(averages.dailyAverage, currency)}
             </span>
@@ -484,13 +481,13 @@ export function StatistikScreen() {
             </span>
           </div>
 
-          <div className="flex flex-col gap-0.5 pl-2">
+          <div className="flex flex-col gap-0.5 pl-3">
             <span className="text-[11px] font-medium text-muted-foreground">
               {t.stats.activeAverage}
             </span>
             <span
               data-testid="stats-active-average-value"
-              className="text-xs sm:text-sm font-bold tabular-nums text-foreground"
+              className="text-xs font-bold text-foreground tabular-nums sm:text-sm"
             >
               {formatCurrency(averages.activeDayAverage, currency)}
             </span>
@@ -499,6 +496,7 @@ export function StatistikScreen() {
             </span>
           </div>
         </div>
+
         {loadError ? (
           <TransactionsEmpty
             testId="stats-error"
@@ -513,28 +511,26 @@ export function StatistikScreen() {
           />
         ) : (
           <>
-            {/* 1. Grafik Garis (Line Chart) — tepat di bawah metrik rata-rata & tepat di atas grafik donat */}
             <StatistikLineChart
               points={lineChartPoints}
               currency={currency}
               mode={state.mode}
             />
 
-            {/* 2. Grafik Donat Proporsi */}
             <CategoryBarChart stats={stats} />
 
-            <div className="overflow-hidden rounded-2xl border bg-card">
+            <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
               {stats.map((stat) => (
                 <button
                   key={stat.uid}
                   type="button"
                   data-testid={`stats-row-${stat.uid}`}
                   onClick={() => setDetailUid(stat.uid)}
-                  className="flex w-full items-center gap-3 border-t px-3 py-2.5 text-left transition-colors first:border-t-0 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25 active:bg-muted"
                 >
                   <span
                     data-testid={`stats-percent-${stat.uid}`}
-                    className="w-11 shrink-0 text-right text-xs font-semibold tabular-nums text-muted-foreground"
+                    className="w-11 shrink-0 text-right text-xs font-semibold text-muted-foreground tabular-nums"
                   >
                     {Math.round(stat.percent)}%
                   </span>
@@ -544,11 +540,13 @@ export function StatistikScreen() {
                       className="size-2.5 shrink-0 rounded-full"
                       style={{ background: stat.color }}
                     />
-                    <span className="truncate text-xs sm:text-sm font-medium">{stat.name}</span>
+                    <span className="truncate text-xs font-medium text-foreground sm:text-sm">
+                      {stat.name}
+                    </span>
                   </span>
                   <span
                     data-testid={`stats-amount-${stat.uid}`}
-                    className="shrink-0 text-xs sm:text-sm font-semibold tabular-nums"
+                    className="shrink-0 text-xs font-semibold text-foreground tabular-nums sm:text-sm"
                   >
                     {formatCurrency(stat.amount, currency)}
                   </span>
@@ -584,13 +582,14 @@ export function StatistikScreen() {
         label={t.stats.periodSheet.title}
         testId="stats-period-sheet"
       >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-4">
-          <h2 className="text-base font-bold">{t.stats.periodSheet.title}</h2>
+        <div className="mx-auto flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border/60 bg-card px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out">
+          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/35" aria-hidden="true" />
+          <h2 className="text-base font-bold text-foreground">{t.stats.periodSheet.title}</h2>
           <p className="mt-1 text-xs text-muted-foreground">
             {t.stats.periodSheet.desc}
           </p>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               {t.stats.periodSheet.from}
               <button
                 type="button"
@@ -598,13 +597,13 @@ export function StatistikScreen() {
                 aria-label="Tanggal awal"
                 aria-haspopup="dialog"
                 onClick={() => setPeriodField('from')}
-                className="flex items-center justify-between gap-2 rounded-xl border border-input bg-background px-3 py-2 text-sm font-semibold tabular-nums transition-colors hover:bg-secondary focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-12 items-center justify-between gap-2 rounded-[12px] border border-input bg-background px-3.5 text-sm font-semibold text-foreground tabular-nums transition-colors hover:bg-muted/50 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
               >
                 {formatShortDate(state.from)}
                 <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
               </button>
             </div>
-            <div className="flex flex-col gap-1 text-xs text-muted-foreground">
+            <div className="flex flex-col gap-1.5 text-xs text-muted-foreground">
               {t.stats.periodSheet.to}
               <button
                 type="button"
@@ -612,7 +611,7 @@ export function StatistikScreen() {
                 aria-label="Tanggal akhir"
                 aria-haspopup="dialog"
                 onClick={() => setPeriodField('to')}
-                className="flex items-center justify-between gap-2 rounded-xl border border-input bg-background px-3 py-2 text-sm font-semibold tabular-nums transition-colors hover:bg-secondary focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex h-12 items-center justify-between gap-2 rounded-[12px] border border-input bg-background px-3.5 text-sm font-semibold text-foreground tabular-nums transition-colors hover:bg-muted/50 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
               >
                 {formatShortDate(state.to)}
                 <CalendarDays aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -621,7 +620,7 @@ export function StatistikScreen() {
           </div>
           <Button
             type="button"
-            className="mt-4 h-10 w-full"
+            className="mt-4 h-12 w-full rounded-[12px] font-bold shadow-sm active:scale-95"
             data-testid="stats-period-apply"
             onClick={() => setPeriodOpen(false)}
           >
@@ -656,7 +655,23 @@ export function StatistikScreen() {
 
       <StatistikDetail
         open={Boolean(detailUid)}
-        stat={selected}
+        stat={
+          selected ??
+          (detailUid
+            ? (() => {
+                const cat = categories.find((c) => c.uid === detailUid)
+                if (!cat) return null
+                return {
+                  uid: cat.uid,
+                  name: cat.NAME,
+                  color: '#0f766e',
+                  amount: 0,
+                  percent: 0,
+                  count: 0,
+                }
+              })()
+            : null)
+        }
         rows={detailRows}
         subStats={detailSubs}
         trend={detailTrend}
@@ -666,6 +681,18 @@ export function StatistikScreen() {
         modeNoun={STATS_MODE_NOUN[state.mode]}
         lookups={lookups}
         onClose={() => setDetailUid(null)}
+        onSwipePeriod={(delta) => {
+          setState((current) => {
+            if (current.mode === 'yearly') {
+              return { ...current, anchor: { ...current.anchor, year: current.anchor.year + delta } }
+            }
+            const nextDate = new Date(current.anchor.year, current.anchor.month + delta, 1)
+            return {
+              ...current,
+              anchor: { year: nextDate.getFullYear(), month: nextDate.getMonth() },
+            }
+          })
+        }}
         onOpenTransaction={openEdit}
         onAddDate={(dateIso) => openAdd(dateIso, selected?.uid, selected?.name)}
       />

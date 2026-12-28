@@ -1,10 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronRight, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer'
 import { useTranslation } from '@/components/language-provider'
-import { FullScreenSheet, Overlay } from '@/components/ui/overlay'
+import { Overlay } from '@/components/ui/overlay'
 import { BudgetAmountSheet } from '@/components/budget-amount-sheet'
 import type { Budget, Category, Currency } from '@/lib/db'
 import { saveBudget, updateBudgetBase } from '@/lib/db'
@@ -115,82 +116,56 @@ export function BudgetFormSheet({
 
   return (
     <>
-      <FullScreenSheet open={open} onClose={onClose} testId="budget-form" variant="drawer">
-      <header className="flex items-center gap-2 border-b px-3 py-2.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="budget-form-back"
-            onClick={onClose}
-          >
-            <ChevronLeft aria-hidden="true" className="size-5" />
-          </Button>
-          <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">
-            {budget ? t.budget.editBudget : t.budget.addBudget}
-          </h1>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto pb-8">
-          <div className="mx-auto w-full max-w-lg space-y-4 px-4 py-4">
-            <div className="rounded-2xl border bg-card">
-              <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-                <span className="text-sm text-muted-foreground">{t.transaction.category}</span>
-                <span
-                  data-testid="budget-category-value"
-                  className={cn(
-                    'truncate text-sm',
-                    targetLabel ? 'font-medium' : 'text-muted-foreground',
-                  )}
-                >
-                  {targetLabel ?? t.budget.selectCategory}
-                </span>
-              </div>
-              <button
-                type="button"
-                data-testid="budget-total-button"
-                onClick={() => setPadOpen(true)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-              >
-                <span className="text-sm text-muted-foreground">Total</span>
-                <span
-                  data-testid="budget-total-value"
-                  className="text-sm font-medium tabular-nums"
-                >
-                  {formatCurrency(amount, currency)}
-                </span>
-              </button>
-            </div>
-
+      <Drawer
+        open={open}
+        swipeDirection="down"
+        showSwipeHandle
+        onOpenChange={(v) => {
+          if (!v) onClose()
+        }}
+      >
+        <DrawerContent
+          data-testid="budget-form"
+          className="mx-auto max-w-md border-border/50 bg-card dark:border-[#2a2a2e] dark:bg-[#18181b]"
+        >
+          <DrawerHeader className="flex flex-row items-center justify-between border-b border-border/40 px-5 pb-3 text-left dark:border-[#2a2a2e]">
+            <DrawerTitle className="truncate text-lg font-bold tracking-tight">
+              {budget ? t.budget.editBudget : t.budget.addBudget}
+            </DrawerTitle>
             <Button
               type="button"
-              data-testid="budget-save"
-              className="h-11 w-full"
-              disabled={saving}
-              onClick={submit}
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Kembali"
+              data-testid="budget-form-back"
+              onClick={onClose}
+              className="rounded-xl text-muted-foreground"
             >
-              Menyimpan
+              <X aria-hidden="true" className="size-4" />
             </Button>
+          </DrawerHeader>
 
-            <section className="rounded-2xl border bg-card p-3">
-              <div className="flex items-center justify-between pb-2">
-                <h2 className="px-1 text-sm font-semibold">Pilih Kategori</h2>
-                <span className="text-xs text-muted-foreground">Kategori utama & sub</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
+          <div className="max-h-[82dvh] overflow-y-auto px-5 py-4">
+            <div className="space-y-4">
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground dark:text-[#a1a1aa]">
+                {t.transaction.category}
+              </p>
+
+              <section className="overflow-hidden rounded-2xl border border-border/70 bg-background/60 dark:border-[#2a2a2e] dark:bg-[#141416]">
+              <div className="grid grid-cols-2 divide-x divide-border/70 dark:divide-[#2a2a2e]">
                 {/* Kolom Kiri: Kategori Utama */}
-                <div className="flex flex-col gap-1 max-h-80 overflow-y-auto pr-1">
+                <div className="flex max-h-72 flex-col overflow-y-auto">
                   <button
                     type="button"
                     data-testid="budget-category-option-all"
                     aria-pressed={target === ALL}
                     onClick={() => onMainCategoryClick(ALL)}
                     className={cn(
-                      'flex items-center justify-start rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                      'flex w-full items-center justify-start px-3.5 py-3 text-left text-sm font-medium transition-colors',
                       'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                       target === ALL
-                        ? 'border-primary bg-primary/10 text-primary font-semibold'
-                        : 'bg-card text-foreground',
+                        ? 'border-primary bg-primary/10 font-semibold text-primary'
+                        : 'bg-card text-foreground dark:border-[#2a2a2e] dark:bg-[#141416]',
                     )}
                   >
                     {t.common.all}
@@ -198,26 +173,26 @@ export function BudgetFormSheet({
                   {mainCategories.map((category) => (
                     <button
                       key={category.uid}
-                       type="button"
+                      type="button"
                       data-testid={`budget-category-option-${category.uid}`}
                       aria-pressed={selectedMain === category.uid}
                       onClick={() => onMainCategoryClick(category.uid)}
                       className={cn(
-                        'flex items-center justify-between rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                        'flex w-full items-center justify-between px-3.5 py-3 text-left text-sm font-medium transition-colors',
                         'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                         selectedMain === category.uid
-                          ? 'border-primary bg-primary/10 text-primary font-semibold'
-                          : 'bg-card text-foreground',
+                          ? 'border-primary bg-primary/10 font-semibold text-primary'
+                          : 'bg-card text-foreground dark:border-[#2a2a2e] dark:bg-[#141416]',
                       )}
                     >
                       <span className="truncate">{category.NAME}</span>
-                      <ChevronRight className="size-3.5 shrink-0 opacity-50" />
+                      <ChevronRight className="size-4 shrink-0 opacity-50" />
                     </button>
                   ))}
                 </div>
 
                 {/* Kolom Kanan: Sub-kategori */}
-                <div className="flex flex-col gap-1 max-h-80 overflow-y-auto pl-1 border-l">
+                <div className="flex max-h-72 flex-col overflow-y-auto">
                   {selectedMain ? (
                     <>
                       {(() => {
@@ -231,11 +206,11 @@ export function BudgetFormSheet({
                               aria-pressed={target === selectedMain}
                               onClick={() => selectTarget(selectedMain)}
                               className={cn(
-                                'flex items-center justify-start rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                                'flex w-full items-center justify-start px-3.5 py-3 text-left text-sm font-medium transition-colors',
                                 'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                 target === selectedMain
-                                  ? 'border-primary bg-primary text-primary-foreground font-semibold'
-                                  : 'bg-muted/40 text-foreground',
+                                  ? 'border-primary bg-primary font-semibold text-primary-foreground'
+                                  : 'bg-muted/40 text-foreground dark:border-[#2a2a2e] dark:bg-[#18181b]',
                               )}
                             >
                               <span className="truncate">{activeMain?.NAME} (Semua)</span>
@@ -249,11 +224,11 @@ export function BudgetFormSheet({
                                 aria-pressed={target === sub.uid}
                                 onClick={() => selectTarget(sub.uid)}
                                 className={cn(
-                                  'flex items-center justify-start rounded-xl border px-3 py-2.5 text-left text-xs font-medium transition-colors',
+                                  'flex w-full items-center justify-start px-3.5 py-3 text-left text-sm font-medium transition-colors',
                                   'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                                   target === sub.uid
-                                    ? 'border-primary bg-primary/10 text-primary font-semibold'
-                                    : 'bg-card text-foreground',
+                                    ? 'border-primary bg-primary/10 font-semibold text-primary'
+                                    : 'bg-card text-foreground dark:border-[#2a2a2e] dark:bg-[#141416]',
                                 )}
                               >
                                 <span className="truncate">{sub.NAME}</span>
@@ -264,28 +239,70 @@ export function BudgetFormSheet({
                       })()}
                     </>
                   ) : (
-                    <div className="flex h-36 items-center justify-center p-3 text-center text-xs text-muted-foreground">
+                    <div className="flex h-44 items-center justify-center p-3 text-center text-xs text-muted-foreground">
                       Pilih kategori utama di sebelah kiri untuk melihat sub-kategori
                     </div>
                   )}
                 </div>
               </div>
             </section>
-          </div>
-        </div>
 
-        <BudgetAmountSheet
-          open={padOpen}
-          title="Total"
-          initial={amount}
-          currency={currency}
-          onClose={() => setPadOpen(false)}
-          onSubmit={(value) => {
-            setAmount(value)
-            setPadOpen(false)
-          }}
-        />
-      </FullScreenSheet>
+              <div>
+                <p className="mb-1.5 text-xs font-medium text-muted-foreground dark:text-[#a1a1aa]">
+                  {t.budget.baseBudget}
+                </p>
+                <button
+                  type="button"
+                  data-testid="budget-total-button"
+                  onClick={() => setPadOpen(true)}
+                  className="flex w-full items-center justify-between rounded-2xl border border-border/70 bg-background/60 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:border-[#2a2a2e] dark:bg-[#141416] dark:hover:bg-[#27272a]/40"
+                >
+                  <span
+                    data-testid="budget-total-value"
+                    className="text-base font-bold tabular-nums"
+                  >
+                    {formatCurrency(amount, currency)}
+                  </span>
+                </button>
+                <p className="mt-1.5 text-xs text-muted-foreground dark:text-[#a1a1aa]">
+                  {t.budget.baseBudgetHelp}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5 border-t border-border/40 px-5 py-4 dark:border-[#2a2a2e]">
+            <button
+              type="button"
+              onClick={onClose}
+              className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold tracking-[0.01em] text-foreground transition-all duration-200 hover:bg-muted/50 active:scale-95 dark:border-[#2a2a2e] dark:bg-transparent dark:text-white dark:hover:bg-[#2a2a2e]/40"
+            >
+              {t.settings.cancel}
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              data-testid="budget-save"
+              onClick={submit}
+              className="w-full rounded-xl bg-primary px-4 py-3 text-sm font-semibold tracking-[0.01em] text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 active:scale-95 disabled:opacity-50"
+            >
+              {t.common.save}
+            </button>
+          </div>
+        </DrawerContent>
+      </Drawer>
+
+      <BudgetAmountSheet
+        open={padOpen}
+        title="Total"
+        initial={amount}
+        currency={currency}
+        onClose={() => setPadOpen(false)}
+        onSubmit={(value) => {
+          setAmount(value)
+          setPadOpen(false)
+        }}
+      />
 
       {/* BR-06 / E-01: menyimpan tanpa kategori diblokir dengan dialog. */}
       <Overlay

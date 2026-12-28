@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, ChevronRight, MoreVertical, Plus, Trash2 } from 'lucide-react'
+import { ChevronRight, MoreVertical, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { useTranslation } from '@/components/language-provider'
 import { Overlay } from '@/components/ui/overlay'
 import { AssetForm } from '@/components/asset-form'
@@ -89,55 +90,49 @@ export function AssetSettingsList() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.settings.manageAsset}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.asset.settingsTitle}</h1>
+      <PageHeader
+        eyebrow={t.settings.manageAsset}
+        title={t.asset.settingsTitle}
+        onBack={() => router.back()}
+        backLabel="Kembali"
+        rightAction={
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="default"
+              size="icon"
+              className="size-10 rounded-full shadow-sm active:scale-95"
+              aria-label={t.asset.addAccount}
+              data-testid="asset-settings-add"
+              onClick={() => openAdd()}
+            >
+              <Plus className="size-5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full hover:bg-muted active:scale-95"
+              aria-label="Menu lainnya"
+              data-testid="asset-settings-menu"
+              onClick={() => setMenuOpen(true)}
+            >
+              <MoreVertical className="size-5" />
+            </Button>
           </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t.asset.addAccount}
-            data-testid="asset-settings-add"
-            onClick={() => openAdd()}
-          >
-            <Plus className="size-5" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Menu lainnya"
-            data-testid="asset-settings-menu"
-            onClick={() => setMenuOpen(true)}
-          >
-            <MoreVertical className="size-5" />
-          </Button>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="flex flex-1 flex-col px-4 md:px-10">
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
         {groupsWithAssets.length === 0 ? (
           <p className="py-16 text-center text-sm text-muted-foreground" data-testid="asset-settings-empty">
             {t.common.noData}
           </p>
         ) : (
           groupsWithAssets.map((group) => (
-            <section key={group.uid} className="mb-4">
-              <h2 className="mb-1 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+            <section key={group.uid}>
+              <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 {group.ACC_GROUP_NAME}
               </h2>
-              <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
                 {assets
                   .filter((a) => a.groupUid === group.uid)
                   .map((asset) => (
@@ -146,9 +141,9 @@ export function AssetSettingsList() {
                       type="button"
                       data-testid={`settings-asset-${asset.NIC_NAME}`}
                       onClick={() => openEdit(asset)}
-                      className="flex w-full items-center gap-2 border-t px-3 py-3 text-left transition-colors first:border-t-0 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      className="flex w-full items-center gap-2 px-4 py-3.5 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25"
                     >
-                      <span className="min-w-0 flex-1 truncate text-sm">{asset.NIC_NAME}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{asset.NIC_NAME}</span>
                       <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
                         {formatCurrency(
                           balances.get(asset.uid) ?? 0,
@@ -171,52 +166,54 @@ export function AssetSettingsList() {
         label="Menu pengaturan aset"
         testId="asset-settings-menu-sheet"
       >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-0">
-          <button
-            type="button"
-            data-testid="asset-settings-menu-add"
-            onClick={() => openAdd()}
-            className="flex w-full items-center gap-3 border-b px-4 py-3.5 text-left text-sm hover:bg-secondary"
-          >
-            <Plus className="size-4" />
-            {t.asset.addAccount}
-          </button>
-          <button
-            type="button"
-            data-testid="asset-settings-menu-visibility"
-            onClick={() => {
-              setMenuOpen(false)
-              setVisibilityOpen(true)
-            }}
-            className="flex w-full items-center gap-3 border-b px-4 py-3.5 text-left text-sm hover:bg-secondary"
-          >
-            <MoreVertical className="size-4" />
-            {t.asset.menuVisibility}
-          </button>
-          <button
-            type="button"
-            data-testid="asset-settings-menu-delete"
-            onClick={() => {
-              setMenuOpen(false)
-              setDeleteOpen(true)
-            }}
-            className="flex w-full items-center gap-3 border-b px-4 py-3.5 text-left text-sm hover:bg-secondary"
-          >
-            <Trash2 className="size-4" />
-            {t.asset.menuDelete}
-          </button>
-          <button
-            type="button"
-            data-testid="asset-settings-menu-reorder"
-            onClick={() => {
-              setMenuOpen(false)
-              setReorderOpen(true)
-            }}
-            className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm hover:bg-secondary"
-          >
-            <MoreVertical className="size-4" />
-            {t.asset.menuReorder}
-          </button>
+        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-2 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-[12px] md:border md:pt-0 md:pb-0">
+          <div className="divide-y divide-border/40">
+            <button
+              type="button"
+              data-testid="asset-settings-menu-add"
+              onClick={() => openAdd()}
+              className="flex w-full items-center gap-3 px-5 py-4 text-left text-sm font-medium text-foreground hover:bg-muted"
+            >
+              <Plus className="size-4 text-muted-foreground" />
+              {t.asset.addAccount}
+            </button>
+            <button
+              type="button"
+              data-testid="asset-settings-menu-visibility"
+              onClick={() => {
+                setMenuOpen(false)
+                setVisibilityOpen(true)
+              }}
+              className="flex w-full items-center gap-3 px-5 py-4 text-left text-sm font-medium text-foreground hover:bg-muted"
+            >
+              <MoreVertical className="size-4 text-muted-foreground" />
+              {t.asset.menuVisibility}
+            </button>
+            <button
+              type="button"
+              data-testid="asset-settings-menu-delete"
+              onClick={() => {
+                setMenuOpen(false)
+                setDeleteOpen(true)
+              }}
+              className="flex w-full items-center gap-3 px-5 py-4 text-left text-sm font-medium text-destructive hover:bg-destructive/10"
+            >
+              <Trash2 className="size-4" />
+              {t.asset.menuDelete}
+            </button>
+            <button
+              type="button"
+              data-testid="asset-settings-menu-reorder"
+              onClick={() => {
+                setMenuOpen(false)
+                setReorderOpen(true)
+              }}
+              className="flex w-full items-center gap-3 px-5 py-4 text-left text-sm font-medium text-foreground hover:bg-muted"
+            >
+              <MoreVertical className="size-4 text-muted-foreground" />
+              {t.asset.menuReorder}
+            </button>
+          </div>
         </div>
       </Overlay>
 

@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, RotateCcw, Trash2 } from 'lucide-react'
+import { RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
@@ -91,23 +92,13 @@ export function DeletedAssetsScreen({ mode }: DeletedScreenProps) {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={() => router.back()}>
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.settings.manageAsset}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">
-              {mode === 'groups' ? t.asset.deletedGroups : t.asset.deletedAccounts}
-            </h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.settings.manageAsset}
+        title={mode === 'groups' ? t.asset.deletedGroups : t.asset.deletedAccounts}
+        onBack={() => router.back()}
+      />
 
-      <div className="flex flex-1 flex-col px-4 md:px-10">
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
         {isEmpty ? (
           <p
             className="py-16 text-center text-sm text-muted-foreground"
@@ -116,7 +107,10 @@ export function DeletedAssetsScreen({ mode }: DeletedScreenProps) {
             {t.common.noData}
           </p>
         ) : (
-          <div className="space-y-1" data-testid={`deleted-list-${mode}`}>
+          <div
+            className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm"
+            data-testid={`deleted-list-${mode}`}
+          >
             {rows.map((row) => {
               const label =
                 'ACC_GROUP_NAME' in row
@@ -128,8 +122,8 @@ export function DeletedAssetsScreen({ mode }: DeletedScreenProps) {
                   key={row.uid}
                   data-testid={`deleted-row-${label}`}
                   className={cn(
-                    'flex items-center gap-2 rounded-xl border p-2 pl-3',
-                    isSelected ? 'border-primary/50 bg-accent' : 'bg-card',
+                    'flex items-center gap-3 px-4 py-3 transition-colors',
+                    isSelected && 'bg-primary/5',
                   )}
                 >
                   <input
@@ -151,6 +145,7 @@ export function DeletedAssetsScreen({ mode }: DeletedScreenProps) {
                   <Button
                     variant="outline"
                     size="sm"
+                    className="rounded-[12px]"
                     aria-label={`Pulihkan ${label}`}
                     data-testid={`restore-${label}`}
                     onClick={() => setPendingRestore(row)}
@@ -178,6 +173,7 @@ export function DeletedAssetsScreen({ mode }: DeletedScreenProps) {
       </div>
 
       <ConfirmDialog
+        variant="stitch"
         open={pendingRestore !== null}
         title={t.asset.restoreData}
         description={t.asset.restoreDataDesc}

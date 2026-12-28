@@ -7,7 +7,6 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
-  ChevronLeft,
   GripVertical,
   Landmark,
   Pencil,
@@ -17,6 +16,7 @@ import {
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Overlay } from '@/components/ui/overlay'
+import { PageHeader } from '@/components/ui/page-header'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
@@ -34,7 +34,7 @@ import {
 } from '@/lib/db'
 
 const inputClass =
-  'w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'h-12 w-full rounded-[12px] border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25'
 
 const TYPE_OPTIONS: { value: number; label: string }[] = [
   { value: ASSET_GROUP_TYPE.general, label: 'Umum' },
@@ -158,37 +158,37 @@ export function AssetGroupManager() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={() => router.back()}>
-            <ChevronLeft className="size-5" />
+      <PageHeader
+        eyebrow={t.settings.manageAsset}
+        title={t.asset.groups}
+        onBack={() => router.back()}
+        rightAction={
+          <Button
+            size="icon"
+            aria-label={t.asset.addGroup}
+            data-testid="add-group"
+            onClick={openAdd}
+            className="size-10 rounded-full shadow-sm active:scale-95"
+          >
+            <Plus className="size-5" />
           </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase sm:text-xs">
-              {t.settings.manageAsset}
-            </p>
-            <h1 className="truncate text-base font-bold tracking-tight sm:text-lg">{t.asset.groups}</h1>
-          </div>
-          <Button aria-label={t.asset.addGroup} data-testid="add-group" onClick={openAdd}>
-            <Plus className="size-4" />
-          </Button>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="flex flex-1 flex-col px-4 md:px-10">
-        <p className="mb-3 text-xs text-muted-foreground">
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
+        <p className="text-xs text-muted-foreground">
           {t.asset.emptyGroupDesc}
         </p>
 
         {loading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">Memuat…</p>
         ) : groups.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
+          <div className="flex flex-col items-center justify-center rounded-[12px] border border-border/60 bg-card py-16 text-center shadow-sm">
             <AlertCircle className="mb-3 size-8 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">{t.asset.noGroups}</p>
           </div>
         ) : (
-          <div className="space-y-1">
+          <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
             {groups.map((group, index) => {
               const core = isCoreGroup(group)
               const isSelected = selected.has(group.id!)
@@ -199,8 +199,8 @@ export function AssetGroupManager() {
                   data-testid={`group-row-${group.ACC_GROUP_NAME}`}
                   onDragOver={(e) => e.preventDefault()}
                   className={cn(
-                    'flex items-center gap-2 rounded-xl border p-2 pl-3 transition-colors',
-                    isSelected ? 'border-primary/50 bg-accent' : 'bg-card',
+                    'flex items-center gap-2 px-4 py-3 transition-colors',
+                    isSelected && 'bg-primary/5',
                   )}
                 >
                   {core ? (
@@ -299,7 +299,7 @@ export function AssetGroupManager() {
         label="Form grup aset"
         testId="group-form"
       >
-        <div className="mx-auto w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl">
+        <div className="mx-auto w-full max-w-md rounded-[12px] border border-border/60 bg-card p-5 shadow-xl">
           <h2 className="mb-4 text-lg font-bold">
             {formMode === 'add' ? t.asset.addGroup : t.asset.editGroup}
           </h2>
@@ -340,7 +340,7 @@ export function AssetGroupManager() {
                 ].map((opt) => (
                   <label
                     key={opt.value}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 text-sm"
+                    className="flex cursor-pointer items-center gap-2 rounded-[12px] border border-border/60 bg-background p-3 text-sm"
                   >
                     <input
                       name="group-type"
@@ -358,7 +358,7 @@ export function AssetGroupManager() {
             {error && (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive"
+                className="flex items-center gap-2 rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-destructive"
               >
                 <AlertCircle className="size-4 shrink-0" />
                 <span className="text-sm">{error}</span>
@@ -366,10 +366,10 @@ export function AssetGroupManager() {
             )}
 
             <div className="mt-4 flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={closeForm}>
+              <Button type="button" variant="outline" className="h-10 rounded-[12px] px-4" onClick={closeForm}>
                 {t.common.cancel}
               </Button>
-              <Button type="submit" data-testid="group-save">
+              <Button type="submit" data-testid="group-save" className="h-10 rounded-[12px] px-4 font-bold">
                 <Check className="size-4" />
                 {t.common.save}
               </Button>
@@ -379,6 +379,7 @@ export function AssetGroupManager() {
       </Overlay>
 
       <ConfirmDialog
+        variant="stitch"
         open={pendingDelete !== null}
         title={t.asset.deleteGroupPrompt}
         description={t.asset.deleteGroupDesc}

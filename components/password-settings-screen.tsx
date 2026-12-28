@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { useTranslation } from '@/components/language-provider'
 import { initDB, getSettingByKey, setSetting } from '@/lib/db'
 import { PasswordScreen } from '@/components/password-screen'
@@ -16,6 +17,8 @@ type PasswordState = 'idle' | 'set' | 'verify' | 'menu'
  * - If PIN active: verify PIN → menu (Matikan / Ubah kata sandi)
  */
 export function PasswordSettingsScreen() {
+  const router = useRouter()
+  const { t } = useTranslation()
   const [state, setState] = useState<PasswordState>('idle')
   const [status, setStatus] = useState<'Mati' | 'Aktif'>('Mati')
 
@@ -63,42 +66,27 @@ export function PasswordSettingsScreen() {
       />
     )
   }
-  const router = useRouter()
-  const { t } = useTranslation()
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="password-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.passcode.title}</h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.passcode.title}
+        onBack={() => router.back()}
+        backTestId="password-back"
+      />
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-10 md:pb-8">
-        <div className="rounded-xl border border-dashed px-3 py-3 text-xs text-pretty text-muted-foreground">
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-6 md:px-10">
+        <div className="rounded-[12px] border border-dashed border-border/60 bg-card/50 px-4 py-3 text-xs text-pretty text-muted-foreground">
           <p>
             {t.passcode.helpText}
           </p>
         </div>
 
-        <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-center justify-between">
+        <div className="rounded-[12px] border border-border/60 bg-card p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+              <span className="flex size-10 items-center justify-center rounded-[12px] bg-muted text-muted-foreground">
                 <Lock className="size-4" />
               </span>
               <div>
@@ -107,11 +95,11 @@ export function PasswordSettingsScreen() {
               </div>
             </div>
             {status === 'Mati' ? (
-              <Button onClick={() => setState('set')} data-testid="password-set">
+              <Button className="h-10 rounded-[12px] px-4 font-bold" onClick={() => setState('set')} data-testid="password-set">
                 {t.passcode.turnOn}
               </Button>
             ) : (
-              <Button onClick={() => setState('verify')} data-passwordid="password-manage">
+              <Button className="h-10 rounded-[12px] px-4 font-bold" onClick={() => setState('verify')} data-passwordid="password-manage">
                 {t.passcode.change}
               </Button>
             )}
@@ -119,13 +107,13 @@ export function PasswordSettingsScreen() {
         </div>
 
         {state === 'menu' && (
-          <div className="rounded-xl border bg-card p-4 space-y-3" data-passwordid="password-menu">
+          <div className="space-y-3 rounded-[12px] border border-border/60 bg-card p-4 shadow-sm" data-passwordid="password-menu">
             <p className="text-sm font-medium">Kata sandi aktif</p>
             <div className="flex gap-2">
-              <Button variant="outline" className="flex-1" onClick={handleChangePin} data-passwordid="password-change">
+              <Button variant="outline" className="h-10 flex-1 rounded-[12px]" onClick={handleChangePin} data-passwordid="password-change">
                 Ubah kata sandi
               </Button>
-              <Button variant="destructive" className="flex-1" onClick={handleDisablePin} data-passwordid="password-disable">
+              <Button variant="destructive" className="h-10 flex-1 rounded-[12px]" onClick={handleDisablePin} data-passwordid="password-disable">
                 Matikan kata sandi
               </Button>
             </div>

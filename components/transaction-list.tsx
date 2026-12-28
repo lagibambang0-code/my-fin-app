@@ -1,7 +1,7 @@
 'use client'
 
 import { useRef } from 'react'
-import { ArrowLeftRight, Check, ReceiptText, Star, X } from 'lucide-react'
+import { Check, ReceiptText, Star, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
@@ -96,13 +96,6 @@ export function TransactionRow({
   const tagList = lookups.tags?.get(tx.uid) ?? []
   const tagsText = tagList.length > 0 ? tagList.join(', ') : ''
 
-  // Exact Money Manager parity from DayAdapter.java:750-764:
-  // When time display is off (default setting '5', '0', '2', '4'):
-  // - If hasNote: subtitle is accountText (e.g. "Kas" or "BCA → Kas")
-  // - If no note: subtitle is empty (or showDate in search view)
-  // When time display is on (setting '1' or '3'):
-  // - If hasNote: subtitle is `${timeFormatted}   ${accountText}`
-  // - If no note: subtitle is timeFormatted
   const baseAccountText = hasNote
     ? (timeFormatted ? `${timeFormatted}   ${accountText}` : accountText)
     : (timeFormatted || (showDate ? formatShortDate(tx.ZDATE) : ''))
@@ -126,7 +119,7 @@ export function TransactionRow({
   }
 
   return (
-    <div className="flex items-stretch border-t first:border-t-0">
+    <div className="flex items-stretch">
       {leading}
       <button
         type="button"
@@ -135,7 +128,7 @@ export function TransactionRow({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onClick={() => (bulkMode && onToggleSelect ? onToggleSelect(tx) : onOpen(tx))}
-        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25"
       >
         {bulkMode && (
           <span
@@ -150,7 +143,6 @@ export function TransactionRow({
           </span>
         )}
 
-        {/* Kolom 1 (Kiri): Kategori & Subkategori — lebar tetap sesuai Money Manager APK */}
         <div className="w-20 sm:w-24 shrink-0 overflow-hidden text-left">
           <p
             className="truncate text-xs font-semibold text-foreground"
@@ -166,7 +158,6 @@ export function TransactionRow({
           )}
         </div>
 
-        {/* Kolom 2 (Tengah): Catatan (ZCONTENT) / Akun & Waktu (wtime) */}
         <div className="min-w-0 flex-1 text-left">
           <div className="flex items-center gap-1.5">
             <p className="truncate text-xs sm:text-sm font-medium text-foreground">
@@ -195,7 +186,6 @@ export function TransactionRow({
           )}
         </div>
 
-        {/* Kolom 3 (Kanan): Nominal Transaksi (DayAdapter.java:668-683 parity) */}
         <div className="shrink-0 text-right">
           {(() => {
             const displayAmount = formatCurrency(amount, lookups.currency)
@@ -252,9 +242,9 @@ export function TransactionsEmpty({
   return (
     <div
       data-testid={testId}
-      className="flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center"
+      className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-border/60 bg-card/60 px-6 py-12 text-center"
     >
-      <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-secondary/50 text-primary">
+      <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-muted text-primary">
         <ReceiptText aria-hidden="true" className="size-6" />
       </span>
       <h2 className="text-sm font-semibold">{t.common.noData}</h2>
@@ -301,7 +291,7 @@ export function DailyTransactionList({
   const groups = groupByDate(transactions, scopeAssetUid)
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {filterActive && onClearFilter && <FilterChip onClear={onClearFilter} />}
       {groups.map((group) => {
         const date = fromIso(group.date)
@@ -328,7 +318,7 @@ export function DailyTransactionList({
                     'rounded px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold leading-tight',
                     date.getDay() === 0 && 'bg-red-500/15 text-red-600 dark:text-red-400',
                     date.getDay() === 6 && 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
-                    date.getDay() !== 0 && date.getDay() !== 6 && 'bg-secondary text-muted-foreground',
+                    date.getDay() !== 0 && date.getDay() !== 6 && 'bg-muted text-muted-foreground',
                   )}
                 >
                   {WEEKDAYS_SHORT[date.getDay()]}
@@ -353,7 +343,7 @@ export function DailyTransactionList({
                 )}
               </p>
             </div>
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
               {group.items.map((tx) => (
                 <TransactionRow
                   key={tx.uid}
@@ -379,9 +369,9 @@ export function FilterChip({ onClear }: { onClear: () => void }) {
   return (
     <div
       data-testid="filter-chip"
-      className="flex items-center justify-between gap-2 rounded-xl border border-primary/30 bg-accent/40 px-3 py-2 text-xs"
+      className="flex items-center justify-between gap-2 rounded-[12px] border border-primary/30 bg-primary/5 px-3 py-2 text-xs"
     >
-      <span className="font-medium text-accent-foreground">Filter aktif</span>
+      <span className="font-medium text-foreground">Filter aktif</span>
       <Button
         type="button"
         variant="ghost"

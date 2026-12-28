@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ChevronDown, ChevronLeft, ChevronUp, GripVertical, Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
@@ -109,28 +110,15 @@ export function TagSettingsScreen() {
   }
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="tag-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.tag.title}</h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.tag.title}
+        onBack={() => router.back()}
+        backTestId="tag-back"
+      />
 
-      <div className="flex flex-1 flex-col gap-3 px-4 md:px-10" data-testid="tag-list">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-1 flex-col gap-6 px-5 py-6 md:px-10" data-testid="tag-list">
+        <div className="flex items-center gap-2.5">
           <input
             id="tag-new-input"
             type="text"
@@ -144,7 +132,7 @@ export function TagSettingsScreen() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') void add()
             }}
-            className="min-w-0 flex-1 rounded-xl border border-input bg-background px-3 py-2 text-sm transition-all focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-12 min-w-0 flex-1 rounded-[12px] border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
           />
           <Button
             type="button"
@@ -152,6 +140,7 @@ export function TagSettingsScreen() {
             data-testid="tag-add"
             disabled={name.trim() === ''}
             onClick={() => void add()}
+            className="h-12 shrink-0 rounded-[12px] px-5 font-bold shadow-sm transition-all active:scale-95"
           >
             <Plus className="size-4" />
             {t.common.add}
@@ -162,7 +151,7 @@ export function TagSettingsScreen() {
           <p
             role="alert"
             data-testid="tag-error"
-            className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
+            className="rounded-[12px] border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
           >
             {error}
           </p>
@@ -173,7 +162,7 @@ export function TagSettingsScreen() {
             {t.common.noData}
           </p>
         ) : (
-          <div className="space-y-1">
+          <div className="flex flex-col gap-2.5">
             {tags.map((tag, index) => (
               <div
                 key={tag.uid}
@@ -211,7 +200,9 @@ export function TagSettingsScreen() {
                   setDragOverIndex(null)
                 }}
                 className={cn(
-                  'flex items-center gap-1 rounded-xl border border-border bg-card px-3 py-2 shadow-xs transition-all',
+                  'flex items-center gap-1 rounded-[12px] border border-border/60 bg-card px-4 py-3.5 shadow-sm transition-all',
+                  renamingUid === tag.uid &&
+                    'border-primary/50 px-3.5 py-2.5 shadow-sm',
                   dragIndex === index && 'opacity-40 scale-[0.98] border-dashed border-primary',
                   dragOverIndex === index &&
                     dragIndex !== index &&
@@ -219,7 +210,7 @@ export function TagSettingsScreen() {
                 )}
               >
                 {renamingUid === tag.uid ? (
-                  <div className="flex flex-1 items-center gap-2">
+                  <div className="flex flex-1 items-center gap-2.5">
                     <input
                       ref={(el) => {
                         if (el) {
@@ -239,11 +230,12 @@ export function TagSettingsScreen() {
                       onKeyDown={(e) => {
                         if (e.key === 'Enter') void rename(tag)
                       }}
-                      className="min-w-0 flex-1 rounded-lg border border-input bg-background px-2 py-1.5 text-sm focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="h-10 min-w-0 flex-1 rounded-[12px] border border-primary bg-background px-3.5 text-sm font-medium text-foreground ring-2 ring-primary/25 focus-visible:outline-none dark:bg-[#121214]"
                     />
                     <Button
                       type="button"
                       size="sm"
+                      className="h-10 shrink-0 rounded-[12px] px-4 font-bold"
                       data-testid={`tag-rename-save-${tag.uid}`}
                       onClick={() => void rename(tag)}
                     >
@@ -254,7 +246,7 @@ export function TagSettingsScreen() {
                   <>
                     <span
                       data-testid={`tag-name-${tag.uid}`}
-                      className="min-w-0 flex-1 truncate px-1 text-sm"
+                      className="min-w-0 flex-1 truncate text-base font-medium text-foreground"
                     >
                       {tag.name}
                     </span>
@@ -282,7 +274,8 @@ export function TagSettingsScreen() {
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
+                      className="size-10 shrink-0 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95"
                       aria-label="Ubah nama tag"
                       data-testid={`tag-edit-${tag.uid}`}
                       onClick={() => {
@@ -291,16 +284,17 @@ export function TagSettingsScreen() {
                         setError(null)
                       }}
                     >
-                      <Pencil className="size-4" />
+                      <Pencil className="size-4.5" />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="icon-sm"
+                      size="icon"
+                      className="size-10 shrink-0 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive active:scale-95"
                       aria-label="Hapus tag"
                       data-testid={`tag-delete-${tag.uid}`}
                       onClick={() => setPendingDelete(tag)}
                     >
-                      <Trash2 className="size-4 text-destructive" />
+                      <Trash2 className="size-4.5" />
                     </Button>
                     <span
                       draggable
@@ -343,10 +337,10 @@ export function TagSettingsScreen() {
                         setDragIndex(null)
                         setDragOverIndex(null)
                       }}
-                      className="cursor-grab p-1.5 text-muted-foreground hover:text-foreground active:cursor-grabbing touch-none select-none"
+                      className="flex size-10 shrink-0 cursor-grab items-center justify-center rounded-full text-muted-foreground/50 transition-colors hover:text-muted-foreground active:cursor-grabbing touch-none select-none"
                       aria-hidden="true"
                     >
-                      <GripVertical className="size-4" />
+                      <GripVertical className="size-5" />
                     </span>
                   </>
                 )}
@@ -358,6 +352,8 @@ export function TagSettingsScreen() {
 
       <ConfirmDialog
         open={pendingDelete !== null}
+        variant="stitch"
+        icon="trash"
         title={t.tag.deleteConfirmTitle}
         description={t.tag.deleteConfirmDesc}
         confirmLabel={t.common.confirm}

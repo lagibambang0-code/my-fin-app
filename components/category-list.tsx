@@ -12,8 +12,16 @@ import {
   Pencil,
   Plus,
   RotateCcw,
+  Trash2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { SubCategoryManager } from '@/components/sub-category-manager'
 import { useTranslation } from '@/components/language-provider'
@@ -72,6 +80,7 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
   const [formMode, setFormMode] = useState<'add' | 'edit' | null>(null)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [formName, setFormName] = useState('')
+  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [openParentUid, setOpenParentUid] = useState<string | null>(null)
@@ -242,68 +251,53 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
   }
   const selectedCount = selectedIds.size
 
-  if (openParent) {
-    return (
-      <SubCategoryManager
-        parent={openParent}
-        parentType={type}
-        onClose={() => setOpenParentUid(null)}
-        onChanged={loadData}
-      />
-    )
-  }
-
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={title}
+        onBack={handleBack}
+        rightAction={
           <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            onClick={handleBack}
+            variant="default"
+            size="icon"
+            aria-label="Tambah kategori"
+            data-testid="add-category"
+            className="size-10 shrink-0 rounded-full shadow-sm transition-all active:scale-95"
+            onClick={openAdd}
           >
-            <ChevronLeft className="size-5" />
+            <Plus className="size-5" />
           </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground sm:text-xs">
-              {t.settings.sectionSettings}
-            </p>
-            <h1 className="truncate text-base font-bold tracking-tight sm:text-lg">{title}</h1>
-          </div>
-          <Button aria-label="Tambah kategori" data-testid="add-category" onClick={openAdd}>
-            <Plus className="size-4" />
-          </Button>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="flex flex-1 flex-col px-4 md:px-10">
-        <div className="mb-3 flex items-center justify-between rounded-xl border bg-secondary/40 p-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={subCategoryEnabled}
-              aria-label="Fungsi sub kategori"
-              data-testid="sub-toggle"
-              onClick={() => applySubToggle(!subCategoryEnabled)}
-              className={cn(
-                'relative h-6 w-11 shrink-0 rounded-full transition-colors',
-                subCategoryEnabled ? 'bg-primary' : 'bg-muted-foreground/30',
-              )}
-            >
-              <span
-                className={cn(
-                  'absolute top-0.5 size-5 rounded-full bg-white shadow transition-all',
-                  subCategoryEnabled ? 'left-[1.375rem]' : 'left-0.5',
-                )}
-              />
-            </button>
-            <span className="text-sm font-medium">{t.settings.subCategoryFunction}</span>
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
+        <div className="flex items-center justify-between gap-3 rounded-[12px] border border-border/60 bg-card p-3.5 shadow-sm">
+          <div className="min-w-0">
+            <span className="block text-sm font-semibold text-foreground">{t.settings.subCategoryFunction}</span>
+            <span className="block text-xs text-muted-foreground" data-testid="sub-toggle-state">
+              {subCategoryEnabled ? t.common.active : t.common.inactive}
+            </span>
           </div>
-          <span className="text-xs text-muted-foreground" data-testid="sub-toggle-state">
-            {subCategoryEnabled ? t.common.active : t.common.inactive}
-          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={subCategoryEnabled}
+            aria-label="Fungsi sub kategori"
+            data-testid="sub-toggle"
+            onClick={() => applySubToggle(!subCategoryEnabled)}
+            className={cn(
+              'relative h-6 w-11 shrink-0 rounded-full transition-colors',
+              subCategoryEnabled ? 'bg-primary' : 'bg-muted-foreground/30',
+            )}
+          >
+            <span
+              className={cn(
+                'absolute top-0.5 size-5 rounded-full bg-white shadow transition-all',
+                subCategoryEnabled ? 'left-[1.375rem]' : 'left-0.5',
+              )}
+            />
+          </button>
         </div>
 
         {lastDeleted.length > 0 && (
@@ -321,20 +315,6 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
           </div>
         )}
 
-        {selectedCount > 0 && (
-          <div className="mb-3 flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive">
-            <span className="text-sm font-medium">{selectedCount} kategori dipilih</span>
-            <Button
-              variant="destructive"
-              size="sm"
-              aria-label="Hapus kategori terpilih"
-              onClick={() => setConfirmDelete(true)}
-            >
-              Hapus
-            </Button>
-          </div>
-        )}
-
         {loading ? (
           <p className="py-10 text-center text-sm text-muted-foreground">Memuat…</p>
         ) : categories.length === 0 ? (
@@ -348,10 +328,13 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
             </p>
           </div>
         ) : (
-          <div className="space-y-1">
+          <div className="overflow-hidden rounded-[12px] border border-border/60 bg-card divide-y divide-border/50 shadow-sm">
             {categories.map((cat, index) => {
               const subs = subCategoryMap[cat.uid] || []
               const isSelected = selectedIds.has(cat.id!)
+              const emojiMatch = cat.NAME.match(LEADING_EMOJI_RE)
+              const emoji = emojiMatch ? emojiMatch[1] : null
+              const displayName = emoji ? cat.NAME.slice(emojiMatch![0].length).trim() : cat.NAME
               return (
                 <div
                   key={cat.uid}
@@ -389,22 +372,17 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
                     setDragOverIndex(null)
                   }}
                   className={cn(
-                    'flex items-center gap-2 rounded-xl border p-2 pl-3 transition-all',
-                    dragIndex === index && 'opacity-40 scale-[0.98] border-dashed border-primary',
+                    'flex items-center gap-2.5 px-3.5 py-3 transition-colors',
+                    dragIndex === index && 'opacity-40 scale-[0.99] bg-primary/5',
                     dragOverIndex === index &&
                       dragIndex !== index &&
-                      'border-primary ring-2 ring-primary/30 bg-primary/5',
+                      'ring-2 ring-inset ring-primary/40 bg-primary/5',
                     isSelected
-                      ? 'border-primary/50 bg-accent text-accent-foreground'
-                      : 'bg-card hover:bg-secondary',
+                      ? 'bg-accent text-accent-foreground'
+                      : 'hover:bg-secondary/60',
                   )}
                 >
-                  <input
-                    type="checkbox"
-                    onChange={() => toggleSelect(cat.id!)}
-                    aria-label={`Pilih kategori ${cat.NAME}`}
-                    className="size-4 shrink-0 rounded text-primary ring-offset-background focus:ring-primary"
-                  />
+                  {/* Baris kategori */}
                   {/*
                     Baris tetap berguna walau fungsi sub kategori dimatikan:
                     saklar hidup → membuka pengelola sub-kategori,
@@ -428,19 +406,25 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
                         : `Ubah kategori ${cat.NAME}`
                     }
                   >
-                    <span className="flex w-full items-center gap-1.5">
-                      <span className="truncate text-sm">{cat.NAME}</span>
+                    <span className="flex w-full items-center gap-2.5">
+                      <span
+                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted/70 text-base font-semibold text-muted-foreground"
+                        aria-hidden="true"
+                      >
+                        {emoji ?? displayName.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{displayName}</span>
                       {/* Jumlah sub hanya bermakna saat fungsi sub kategori menyala. */}
                       {subCategoryEnabled && subs.length > 0 && (
                         <span
-                          className="shrink-0 text-xs font-medium text-primary"
+                          className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary tabular-nums"
                           data-testid={`sub-count-${cat.NAME}`}
                         >
-                          ({subs.length})
+                          {subs.length} sub
                         </span>
                       )}
                       {cat.IS_DEFAULT === 1 && (
-                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                        <span className="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
                           {t.common.default}
                         </span>
                       )}
@@ -465,20 +449,33 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
                     <Button
                       variant="ghost"
                       size="icon-xs"
+                      aria-label={`Ubah kategori ${cat.NAME}`}
+                      onClick={() => openEdit(cat)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <Pencil className="size-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      aria-label={`Hapus ${cat.NAME}`}
+                      onClick={() => {
+                        setSelectedIds(new Set([cat.id!]))
+                        setConfirmDelete(true)
+                      }}
+                      className="text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
                       aria-label={`Turunkan ${cat.NAME}`}
                       disabled={index === categories.length - 1}
                       onClick={() => move(index, 1)}
                       className="sr-only"
                     >
                       <ArrowDown className="size-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon-sm"
-                      aria-label={`Ubah kategori ${cat.NAME}`}
-                      onClick={() => openEdit(cat)}
-                    >
-                      <Pencil className="size-4" />
                     </Button>
                     <span
                       data-testid="drag-handle"
@@ -533,28 +530,50 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
         )}
       </div>
 
-      {formMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px] transition-all animate-in fade-in duration-150">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="category-form-title"
-            className="w-full max-w-md rounded-2xl border bg-card p-5 shadow-xl"
-          >
-            <h2 id="category-form-title" className="mb-4 text-lg font-bold">
+      <Drawer
+        open={Boolean(formMode)}
+        swipeDirection="down"
+        showSwipeHandle
+        onOpenChange={(open) => {
+          if (!open) closeForm()
+        }}
+      >
+        <DrawerContent className="mx-auto max-w-md">
+          <DrawerHeader className="flex flex-row items-center justify-between text-left">
+            <DrawerTitle id="category-form-title">
               {formMode === 'add' ? 'Tambah kategori' : 'Edit kategori'}
-            </h2>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault()
-                handleSave()
-              }}
-              className="space-y-3"
+            </DrawerTitle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Tutup"
+              onClick={closeForm}
+              className="rounded-xl text-muted-foreground"
             >
-              <div>
+              <span aria-hidden="true">✕</span>
+            </Button>
+          </DrawerHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              handleSave()
+            }}
+            className="space-y-3 px-4 pb-5"
+          >
+            <div className="flex items-end gap-3">
+              <button
+                type="button"
+                aria-label="Ubah emoji kategori"
+                onClick={() => setEmojiPickerOpen((v) => !v)}
+                className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-input bg-muted/50 text-2xl transition-all hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {formName.match(LEADING_EMOJI_RE)?.[1] ?? '💼'}
+              </button>
+              <div className="min-w-0 flex-1">
                 <label
                   htmlFor="category-name-input"
-                  className="mb-1 block text-xs font-medium text-muted-foreground"
+                  className="mb-1.5 block text-xs font-medium text-muted-foreground"
                 >
                   Nama kategori
                 </label>
@@ -566,41 +585,82 @@ export function CategoryList({ categoryType }: { categoryType: CategoryType }) {
                   onChange={(e) => setFormName(e.target.value)}
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? 'category-form-error' : undefined}
-                  className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-12 w-full rounded-[12px] border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 transition-all focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                   placeholder="Mis. Gaji, Makanan, Transport"
                 />
               </div>
-              {error && (
-                <div
-                  id="category-form-error"
-                  role="alert"
-                  className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive"
-                >
-                  <AlertCircle className="size-4 shrink-0" />
-                  <span className="text-sm">{error}</span>
-                </div>
-              )}
-              <div className="mt-4 flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={closeForm}>
-                  Batal
-                </Button>
-                <Button type="submit" aria-label="Simpan kategori">
-                  <Check className="size-4" />
-                  Menyimpan
-                </Button>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Pertahankan atau ubah ikon emoji untuk kategori ini.
+            </p>
+            {emojiPickerOpen && (
+              <div className="flex items-center justify-between gap-1.5 rounded-xl border border-border/60 bg-muted/40 p-2">
+                {['💼', '💻', '📈', '🎁', '💰', '🏦', '🛒', '🍔'].map((em) => (
+                  <button
+                    key={em}
+                    type="button"
+                    onClick={() => {
+                      const clean = formName.replace(LEADING_EMOJI_RE, '').trim()
+                      setFormName(clean ? `${em} ${clean}` : `${em} `)
+                      setEmojiPickerOpen(false)
+                    }}
+                    className="flex size-9 items-center justify-center rounded-lg text-lg transition-colors hover:bg-background"
+                  >
+                    {em}
+                  </button>
+                ))}
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+            )}
+            {error && (
+              <div
+                id="category-form-error"
+                role="alert"
+                className="flex items-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-destructive"
+              >
+                <AlertCircle className="size-4 shrink-0" />
+                <span className="text-sm">{error}</span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2.5 pt-2">
+              <Button type="button" variant="outline" className="h-11 rounded-xl" onClick={closeForm}>
+                Batal
+              </Button>
+              <Button type="submit" className="h-11 rounded-xl" aria-label="Simpan kategori">
+                <Check className="size-4" />
+                Menyimpan
+              </Button>
+            </div>
+          </form>
+        </DrawerContent>
+      </Drawer>
 
       <ConfirmDialog
         open={confirmDelete}
-        title="Hapus kategori?"
-        description={`${selectedCount} kategori akan dihapus. Kategori bawaan dapat dipulihkan kembali setelah dihapus.`}
+        variant="stitch"
+        icon="trash"
+        title={t.settings.deleteCategoryTitle}
+        description={
+          selectedCount === 1
+            ? t.settings.deleteCategorySingleDesc.replace(
+                '{name}',
+                categories.find((c) => selectedIds.has(c.id!))?.NAME ?? '',
+              )
+            : t.settings.deleteCategoryMultiDesc.replace('{count}', String(selectedCount))
+        }
+        cancelLabel={t.settings.cancel}
+        confirmLabel={t.settings.delete}
         onConfirm={handleDelete}
         onCancel={() => setConfirmDelete(false)}
       />
+
+      {openParent && (
+        <SubCategoryManager
+          parent={openParent}
+          parentType={type}
+          onClose={() => setOpenParentUid(null)}
+          onChanged={loadData}
+        />
+      )}
     </div>
   )
 }

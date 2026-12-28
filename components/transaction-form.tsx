@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import {
   Numpad,
   applyNumpadKey,
@@ -896,44 +897,42 @@ export function TransactionForm({
 
   return (
     <FullScreenSheet open={open} testId="transaction-form" variant="plain">
-      <header className="z-30 flex items-center gap-2 border-b px-3 py-2.5">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Kembali"
-          data-testid="trx-form-back"
-          onClick={onClose}
-        >
-          <ChevronLeft aria-hidden="true" className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight sm:text-lg">
-          {title}
-        </h1>
-        {onOpenTemplates && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t.transaction.template.listLabel}
-            data-testid="trx-form-template-list"
-            onClick={onOpenTemplates}
-          >
-            <LayoutTemplate aria-hidden="true" className="size-5" />
-          </Button>
-        )}
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Daftar Bookmark"
-          aria-pressed={mark}
-          data-testid="trx-form-bookmark-list"
-          onClick={onOpenBookmarks}
-        >
-          <Star
-            aria-hidden="true"
-            className={cn('size-5', mark && 'fill-primary text-primary')}
-          />
-        </Button>
-      </header>
+      <PageHeader
+        title={title}
+        onBack={onClose}
+        backLabel="Kembali"
+        backTestId="trx-form-back"
+        rightAction={
+          <div className="flex items-center gap-1">
+            {onOpenTemplates && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-10 rounded-full hover:bg-muted active:scale-95"
+                aria-label={t.transaction.template.listLabel}
+                data-testid="trx-form-template-list"
+                onClick={onOpenTemplates}
+              >
+                <LayoutTemplate aria-hidden="true" className="size-5" />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full hover:bg-muted active:scale-95"
+              aria-label="Daftar Bookmark"
+              aria-pressed={mark}
+              data-testid="trx-form-bookmark-list"
+              onClick={onOpenBookmarks}
+            >
+              <Star
+                aria-hidden="true"
+                className={cn('size-5', mark && 'fill-primary text-primary')}
+              />
+            </Button>
+          </div>
+        }
+      />
 
       <div
         ref={formScrollRef}
@@ -946,7 +945,7 @@ export function TransactionForm({
           <div
             role="tablist"
             aria-label="Tipe transaksi"
-            className="grid grid-cols-3 gap-1 rounded-xl border bg-secondary/40 p-1"
+            className="grid grid-cols-3 gap-1 rounded-[12px] border bg-secondary/40 p-1"
           >
             {TRX_TYPES.map((option) => (
               <button
@@ -1299,7 +1298,7 @@ export function TransactionForm({
                   type="button"
                   data-testid="trx-photo-button"
                   onClick={() => fileRef.current?.click()}
-                  className="flex size-14 items-center justify-center rounded-xl border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex size-14 items-center justify-center rounded-[12px] border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <Camera aria-hidden="true" className="size-5" />
                   <span className="sr-only">Tambah foto</span>
@@ -1631,7 +1630,7 @@ export function TransactionForm({
               data-testid="trx-photo-viewer-image"
               src={viewerPhoto.dataUrl}
               alt="Lampiran transaksi"
-              className="mt-3 max-h-[60vh] w-full rounded-xl border object-contain"
+              className="mt-3 max-h-[60vh] w-full rounded-[12px] border object-contain"
             />
           )}
         </div>
@@ -1639,6 +1638,7 @@ export function TransactionForm({
 
       <ConfirmDialog
         open={confirmDelete}
+        variant="stitch"
         title="Hapus transaksi"
         description="Apakah anda yakin ingin menghapusnya?"
         confirmLabel="Ya"
@@ -1676,7 +1676,7 @@ export function TransactionForm({
                 aria-pressed={copyDate === option.id}
                 onClick={() => setCopyDate(option.id)}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors',
+                  'flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors',
                   'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   copyDate === option.id && 'bg-accent text-accent-foreground',
                 )}

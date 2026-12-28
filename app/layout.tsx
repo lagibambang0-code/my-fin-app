@@ -8,6 +8,7 @@ import { LanguageProvider } from '@/components/language-provider'
 import { CurrencyProvider } from '@/components/currency-provider'
 import { PwaRegister } from '@/components/pwa-register'
 import { OnboardingModal } from '@/components/onboarding-modal'
+// import { DevQuickSwitcher } from '@/components/dev-quick-switcher'
 
 const jakarta = Plus_Jakarta_Sans({
   variable: '--font-jakarta',
@@ -64,6 +65,7 @@ export default function RootLayout({
           <CurrencyProvider>
             {children}
             <OnboardingModal />
+            {/* <DevQuickSwitcher /> */}
           </CurrencyProvider>
         </LanguageProvider>
         <DbInitializer />

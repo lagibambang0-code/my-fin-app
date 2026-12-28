@@ -84,7 +84,8 @@ export function DatePickerSheet({
 
   return (
     <Overlay open={open} onClose={onClose} align="bottom" testId={testId} label={title}>
-      <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-0">
+      <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out md:max-w-md md:rounded-[12px] md:border md:pt-0 md:pb-0">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/35 md:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <h2 className="text-base font-bold">{title}</h2>
           <button
@@ -92,7 +93,7 @@ export function DatePickerSheet({
             data-testid="date-picker-close"
             aria-label="Tutup"
             onClick={onClose}
-            className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-9 items-center justify-center rounded-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X aria-hidden="true" className="size-4" />
           </button>
@@ -112,7 +113,7 @@ export function DatePickerSheet({
                   onClose()
                 }}
                 className={cn(
-                  'flex-1 rounded-xl border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                  'flex-1 rounded-[12px] border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   active
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-input bg-background text-foreground hover:bg-secondary',
@@ -130,7 +131,7 @@ export function DatePickerSheet({
             data-testid="date-picker-prev-month"
             aria-label="Bulan sebelumnya"
             onClick={() => shiftMonth(-1)}
-            className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-9 items-center justify-center rounded-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronLeft aria-hidden="true" className="size-4" />
           </button>
@@ -159,7 +160,7 @@ export function DatePickerSheet({
             data-testid="date-picker-next-month"
             aria-label="Bulan selanjutnya"
             onClick={() => shiftMonth(1)}
-            className="flex size-9 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex size-9 items-center justify-center rounded-[12px] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <ChevronRight aria-hidden="true" className="size-4" />
           </button>
@@ -201,7 +202,7 @@ export function DatePickerSheet({
                     onClose()
                   }}
                   className={cn(
-                    'flex h-11 items-center justify-center rounded-xl text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'flex h-11 items-center justify-center rounded-[12px] text-sm font-medium tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'bg-primary text-primary-foreground shadow-sm'
                       : isToday

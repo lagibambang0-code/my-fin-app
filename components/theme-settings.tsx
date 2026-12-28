@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, Moon, Sun } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Check, Moon, Sun } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 
@@ -111,26 +111,14 @@ export function ThemeSettings() {
 
   return (
     <div className="flex flex-1 flex-col" data-testid="theme-settings-screen">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.theme.title}</h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.theme.title}
+        onBack={() => router.back()}
+        backLabel="Kembali"
+      />
 
-      <div className="flex flex-1 flex-col gap-6 px-4 pb-6 md:px-10">
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
         <p className="text-sm text-muted-foreground">
           {t.theme.subtitle}
         </p>
@@ -155,14 +143,14 @@ export function ThemeSettings() {
                   data-testid={`theme-mode-${id}`}
                   onClick={() => select(id, palette)}
                   className={cn(
-                    'relative flex flex-col items-start gap-2.5 rounded-2xl border border-border p-4 text-left transition-all duration-300 ease-out-quart',
-                    'hover:border-primary/60 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    selected ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-sm' : '',
+                    'relative flex flex-col items-start gap-2.5 rounded-[12px] border border-border/60 bg-card p-4 text-left shadow-sm transition-all duration-300 ease-out-quart',
+                    'hover:border-primary/60 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
+                    selected ? 'border-primary bg-primary/5 ring-1 ring-primary' : '',
                   )}
                 >
                   <span
                     className={cn(
-                      'flex size-9 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors duration-300',
+                      'flex size-9 items-center justify-center rounded-[12px] bg-muted text-muted-foreground transition-colors duration-300',
                       selected && 'bg-primary text-primary-foreground',
                     )}
                   >
@@ -203,9 +191,9 @@ export function ThemeSettings() {
                   data-testid={`theme-palette-${id}`}
                   onClick={() => select(mode, id)}
                   className={cn(
-                    'flex items-center gap-3 rounded-2xl border border-border p-3 text-left transition-all duration-300 ease-out-quart',
-                    'hover:border-primary/60 hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    selected ? 'border-primary bg-primary/5 ring-1 ring-primary shadow-sm' : '',
+                    'flex items-center gap-3 rounded-[12px] border border-border/60 bg-card p-3.5 text-left shadow-sm transition-all duration-300 ease-out-quart',
+                    'hover:border-primary/60 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
+                    selected ? 'border-primary bg-primary/5 ring-1 ring-primary' : '',
                   )}
                 >
                   <span aria-hidden="true" className="flex items-center -space-x-1.5">

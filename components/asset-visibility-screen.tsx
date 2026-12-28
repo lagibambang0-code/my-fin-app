@@ -1,8 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, Eye, EyeOff } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Eye, EyeOff } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { Switch } from '@/components/ui/switch'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { type Asset, type AssetGroup, type Currency, getAllAssets, getAssetBalances, getAssetGroups, getCurrencyByUid, getMainCurrency, updateAsset } from '@/lib/db'
@@ -63,40 +63,37 @@ export function AssetVisibilityScreen({
 
   return (
     <FullScreenSheet open={open} testId="asset-visibility">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/80 px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
-        <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">
-          Pengaturan Tampil/Sembunyi
-        </h1>
-      </header>
+      <PageHeader
+        title="Pengaturan Tampil/Sembunyi"
+        onBack={onClose}
+        backLabel="Kembali"
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg px-4 py-4">
+        <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
           {groups.map((group) => {
             const rows = assets.filter((a) => a.groupUid === group.uid)
             if (rows.length === 0) return null
             return (
-              <section key={group.uid} className="mb-4">
-                <h2 className="mb-1 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              <section key={group.uid}>
+                <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   {group.ACC_GROUP_NAME}
                 </h2>
-                <ul className="space-y-1">
+                <ul className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
                   {rows.map((asset) => {
                     const currency = currencyMap[asset.currencyUid] ?? mainCurrency
                     return (
                       <li
                         key={asset.uid}
                         data-testid={`visibility-row-${asset.NIC_NAME}`}
-                        className="flex items-center gap-3 rounded-xl border bg-card p-2 pl-3"
+                        className="flex items-center gap-3 px-4 py-3"
                       >
                         <button
                           type="button"
                           onClick={() => onEdit(asset)}
                           className="min-w-0 flex-1 text-left focus-visible:outline-none"
                         >
-                          <span className="block truncate text-sm">{asset.NIC_NAME}</span>
+                          <span className="block truncate text-sm font-medium text-foreground">{asset.NIC_NAME}</span>
                           <span className="block text-xs text-muted-foreground tabular-nums">
                             {formatCurrency(balances.get(asset.uid) ?? 0, currency)}
                           </span>

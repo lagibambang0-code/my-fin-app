@@ -21,7 +21,7 @@ import { categoryLabelFor, assetLabelFor, type Lookups } from '@/components/tran
 import { buildExcelHtml, downloadFile } from '@/lib/export'
 import { MONTHS } from '@/components/month-navigator'
 
-type CloseBookProps = {
+type CloseBookV2Props = {
   year: number
   month: number
   transactions: Transaction[]
@@ -32,14 +32,14 @@ type CloseBookProps = {
 }
 
 /** "Tutup buku" sub-tab: monthly closing summary + Excel export. */
-export function TransactionCloseBook({
+export function TransactionClosebook({
   year,
   month,
   transactions,
   previousTransactions,
   lookups,
   cardAssetUids,
-}: CloseBookProps) {
+}: CloseBookV2Props) {
   const router = useRouter()
   const { t } = useTranslation()
   const [budgetOpen, setBudgetOpen] = useState(false)
@@ -140,17 +140,17 @@ export function TransactionCloseBook({
   }
 
   return (
-    <div className="space-y-3" data-testid="close-book-view">
+    <div className="space-y-4" data-testid="close-book-view">
       <button
         type="button"
         data-testid="close-book-budget"
         onClick={() => setBudgetOpen(true)}
-        className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        className="flex w-full items-center justify-between gap-3 rounded-[12px] border border-border/60 bg-card px-4 py-3 text-left shadow-sm transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25"
       >
         <span className="min-w-0">
           <span className="block text-sm font-medium">{t.settings.budget}</span>
           <span
-            className="block text-xs text-muted-foreground tabular-nums"
+            className="block text-xs tabular-nums text-muted-foreground"
             data-testid="close-book-budget-value"
           >
             {statuses.length > 0
@@ -161,14 +161,14 @@ export function TransactionCloseBook({
         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </button>
 
-      <div className="rounded-2xl border bg-card">
+      <div className="divide-y divide-border/40 rounded-[12px] border border-border/60 bg-card shadow-sm">
         <Row
           label={t.transaction.accountPeriod}
           value={periodLabel}
           testId="close-book-asset-period"
           icon={<Wallet aria-hidden="true" className="size-4 text-muted-foreground" />}
         />
-        <div className="border-t px-4 py-3" data-testid="close-book-comparison">
+        <div className="px-4 py-3" data-testid="close-book-comparison">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm text-muted-foreground">
               {t.transaction.lastMonthComparison}
@@ -181,7 +181,7 @@ export function TransactionCloseBook({
             aria-valuemax={100}
             aria-valuenow={percent}
             aria-label={t.transaction.lastMonthComparison}
-            className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary"
+            className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"
           >
             <div
               className={cn('h-full rounded-full', percent >= 100 ? 'bg-destructive' : 'bg-primary')}
@@ -191,7 +191,7 @@ export function TransactionCloseBook({
         </div>
       </div>
 
-      <div className="rounded-2xl border bg-card">
+      <div className="divide-y divide-border/40 rounded-[12px] border border-border/60 bg-card shadow-sm">
         <Row
           label={t.transaction.cashExpense}
           value={formatCurrency(cashExpense, lookups.currency)}
@@ -225,7 +225,7 @@ export function TransactionCloseBook({
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full"
+        className="h-11 w-full rounded-[12px] font-semibold"
         data-testid="close-book-export"
         onClick={exportExcel}
       >
@@ -240,7 +240,9 @@ export function TransactionCloseBook({
         label="Anggaran"
         testId="budget-notice"
       >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-4">
+        <div className="mx-auto flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card px-5 pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out">
+          <div className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/35" />
+
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-base font-bold">Anggaran</h2>
@@ -254,7 +256,7 @@ export function TransactionCloseBook({
               type="button"
               onClick={() => setBudgetOpen(false)}
               aria-label="Tutup"
-              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
             >
               <X aria-hidden="true" className="size-4" />
             </button>
@@ -277,7 +279,7 @@ export function TransactionCloseBook({
                     aria-valuemax={100}
                     aria-valuenow={status.percent}
                     aria-label={`Anggaran ${status.name}`}
-                    className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary"
+                    className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted"
                   >
                     <div
                       className={cn(
@@ -306,7 +308,7 @@ export function TransactionCloseBook({
           <Button
             type="button"
             variant="outline"
-            className="mt-4 h-10 w-full"
+            className="mt-4 h-10 w-full rounded-[12px]"
             data-testid="budget-open-settings"
             onClick={() => {
               setBudgetOpen(false)
@@ -337,7 +339,7 @@ function Row({
   return (
     <div
       data-testid={testId}
-      className="flex items-center justify-between gap-3 border-t px-4 py-3 first:border-t-0"
+      className="flex items-center justify-between gap-3 px-4 py-3"
     >
       <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
         {icon}

@@ -40,7 +40,7 @@ import {
   getAllTransactions,
   type Transaction,
 } from '@/lib/db'
-import { computeCardCycles, computeCardCycleAmounts, isCardGroup } from '@/lib/asset-utils'
+import { computeCardCycles, computeCardCycleAmounts } from '@/lib/asset-utils'
 import { formatCurrency, formatDayMonth } from '@/lib/format'
 
 const GROUP_NAMES_EN_TO_ID: Record<string, string> = {
@@ -89,6 +89,8 @@ export function AssetScreen() {
   const [loading, setLoading] = useState(true)
 
   const [menuOpen, setMenuOpen] = useState(false)
+  const [dragStartY, setDragStartY] = useState<number | null>(null)
+  const [dragOffsetY, setDragOffsetY] = useState(0)
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Asset | null>(null)
   const [formGroupUid, setFormGroupUid] = useState<string | null>(null)
@@ -174,263 +176,302 @@ export function AssetScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-[11px] font-medium tracking-wide text-muted-foreground sm:text-xs md:text-sm">
-              {t.asset.subtitle}
-            </p>
-            <h1 className="text-lg font-bold tracking-tight sm:text-xl md:text-2xl">{t.asset.title}</h1>
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Total statistik"
-              data-testid="asset-stats-button"
-              onClick={() => router.push('/accounts/stats')}
-            >
-              <BarChart3 className="size-4.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Menu aset"
-              data-testid="asset-edit-button"
-              onClick={() => setMenuOpen(true)}
-            >
-              <MoreVertical className="size-4.5" />
-            </Button>
-          </div>
+      <header className="sticky top-0 z-30 flex min-h-16 w-full items-center justify-between gap-3 bg-card/95 px-5 pt-[env(safe-area-inset-top)] shadow-sm backdrop-blur-md dark:border-b dark:border-border/60 dark:shadow-none md:px-10">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+            {t.asset.subtitle}
+          </p>
+          <h1 className="truncate text-[18px] leading-6 font-bold tracking-tight text-foreground">
+            {t.asset.title}
+          </h1>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 rounded-full transition-all hover:bg-muted active:scale-95"
+            aria-label="Total statistik"
+            data-testid="asset-stats-button"
+            onClick={() => router.push('/accounts/stats')}
+          >
+            <BarChart3 className="size-4.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 rounded-full transition-all hover:bg-muted active:scale-95"
+            aria-label="Menu aset"
+            data-testid="asset-edit-button"
+            onClick={() => setMenuOpen(true)}
+          >
+            <MoreVertical className="size-4.5" />
+          </Button>
         </div>
       </header>
 
       <section className="flex flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-4 px-4 md:px-10">
-        {/* Ringkasan saldo */}
-        <dl
-          className="grid grid-cols-3 gap-1.5 sm:gap-2 rounded-2xl border bg-card p-2.5 sm:p-4"
-          data-testid="asset-summary"
-        >
-          <SummaryItem
-            label={t.asset.assets}
-            value={formatCurrency(summary.assets, mainCurrency)}
-            testId="asset-summary-assets"
-          />
-          <SummaryItem
-            label={t.asset.liabilities}
-            value={formatCurrency(summary.liabilities, mainCurrency)}
-            testId="asset-summary-liabilities"
-          />
-          <SummaryItem
-            label={t.asset.total}
-            value={formatCurrency(summary.total, mainCurrency)}
-            testId="asset-summary-total"
-            emphasis
-          />
-        </dl>
+        <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
+          {/* Ringkasan saldo */}
+          <dl
+            className="grid grid-cols-3 gap-2 rounded-[12px] border border-border/60 bg-card p-4 shadow-sm"
+            data-testid="asset-summary"
+          >
+            <SummaryItem
+              label={t.asset.assets}
+              value={formatCurrency(summary.assets, mainCurrency)}
+              testId="asset-summary-assets"
+            />
+            <SummaryItem
+              label={t.asset.liabilities}
+              value={formatCurrency(summary.liabilities, mainCurrency)}
+              testId="asset-summary-liabilities"
+            />
+            <SummaryItem
+              label={t.asset.total}
+              value={formatCurrency(summary.total, mainCurrency)}
+              testId="asset-summary-total"
+              emphasis
+            />
+          </dl>
 
-        {loading ? (
-          <p className="py-10 text-center text-sm text-muted-foreground">Memuat…</p>
-        ) : visibleGroups.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-12 text-center">
-            <div className="mb-3 flex size-16 items-center justify-center rounded-full bg-secondary/40">
-              <Wallet className="size-7 text-primary" />
+          {loading ? (
+            <p className="py-10 text-center text-sm text-muted-foreground">Memuat…</p>
+          ) : visibleGroups.length === 0 ? (
+            <div className="flex flex-col items-center justify-center rounded-[12px] border border-border/60 bg-card px-5 py-12 text-center shadow-sm">
+              <div className="mb-3 flex size-16 items-center justify-center rounded-full bg-muted">
+                <Wallet className="size-7 text-primary" />
+              </div>
+              <h2 className="text-base font-semibold text-foreground">{t.asset.emptyAccounts}</h2>
+              <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+                {t.asset.emptyAccountsHint}
+              </p>
             </div>
-            <h2 className="text-base font-semibold">{t.asset.emptyAccounts}</h2>
-            <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-              {t.asset.emptyAccountsHint}
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-4">
-            {visibleGroups.map((group) => {
-              const groupAssets = visibleByGroup(group.uid)
-              const groupTotal = groupAssets.reduce((sum, a) => sum + balanceFor(a), 0)
-              const isCredit = group.TYPE === ASSET_GROUP_TYPE.creditCard
-              const cardAsset = isCredit ? assets.find((a) => a.groupUid === group.uid) : null
-              const cycles =
-                cardAsset && cardAsset.CARD_DAY_FIN
-                  ? computeCardCycles(cardAsset.CARD_DAY_FIN, cardAsset.CARD_DAY_PAY)
-                  : null
-              return (
-                <section key={group.uid} data-testid={`asset-group-${group.ACC_GROUP_NAME}`}>
-                  <div className="mb-1 flex items-baseline justify-between gap-2 px-1">
-                    <h2 className="text-xs font-semibold tracking-wide sm:text-sm">
-                      {language === 'en'
-                        ? (GROUP_NAMES_ID_TO_EN[group.ACC_GROUP_NAME] ?? group.ACC_GROUP_NAME)
-                        : (GROUP_NAMES_EN_TO_ID[group.ACC_GROUP_NAME] ?? group.ACC_GROUP_NAME)}
-                    </h2>
-                    <span
-                      className="text-[11px] font-medium text-muted-foreground tabular-nums sm:text-xs"
-                      data-testid={`asset-group-total-${group.ACC_GROUP_NAME}`}
-                    >
-                      {formatCurrency(groupTotal, mainCurrency)}
-                    </span>
-                  </div>
-
-                  <div className="overflow-hidden rounded-xl border bg-card">
-                    {cycles && (
-                      <>
-                        <CardCycleRow
-                          label={t.asset.mustPay}
-                          payLabel={t.asset.paymentDate}
-                          cycle={cycles.payable}
-                          amount={computeCardCycleAmounts(cycles, transactions, cardAsset!.uid).payableAmount}
-                          currency={currencyFor(cardAsset!)}
-                          testId={`card-payable-${group.ACC_GROUP_NAME}`}
-                        />
-                        <CardCycleRow
-                          label={t.asset.willPay}
-                          payLabel={t.asset.paymentDate}
-                          cycle={cycles.upcoming}
-                          amount={computeCardCycleAmounts(cycles, transactions, cardAsset!.uid).upcomingAmount}
-                          currency={currencyFor(cardAsset!)}
-                          testId={`card-upcoming-${group.ACC_GROUP_NAME}`}
-                        />
-                      </>
-                    )}
-                    {groupAssets.map((asset) => (
-                      <button
-                        key={asset.uid}
-                        type="button"
-                        data-testid={`asset-row-${asset.NIC_NAME}`}
-                        onClick={() => setDetailAsset(asset)}
-                        className={cn(
-                          'flex w-full items-center gap-2 border-t px-3 py-3 text-left transition-colors first:border-t-0',
-                          'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
-                        )}
+          ) : (
+            <div className="space-y-4">
+              {visibleGroups.map((group) => {
+                const groupAssets = visibleByGroup(group.uid)
+                const groupTotal = groupAssets.reduce((sum, a) => sum + balanceFor(a), 0)
+                const isCredit = group.TYPE === ASSET_GROUP_TYPE.creditCard
+                const cardAsset = isCredit ? assets.find((a) => a.groupUid === group.uid) : null
+                const cycles =
+                  cardAsset && cardAsset.CARD_DAY_FIN
+                    ? computeCardCycles(cardAsset.CARD_DAY_FIN, cardAsset.CARD_DAY_PAY)
+                    : null
+                return (
+                  <section key={group.uid} data-testid={`asset-group-${group.ACC_GROUP_NAME}`}>
+                    <div className="mb-1.5 flex items-baseline justify-between gap-2 px-1">
+                      <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                        {language === 'en'
+                          ? (GROUP_NAMES_ID_TO_EN[group.ACC_GROUP_NAME] ?? group.ACC_GROUP_NAME)
+                          : (GROUP_NAMES_EN_TO_ID[group.ACC_GROUP_NAME] ?? group.ACC_GROUP_NAME)}
+                      </h2>
+                      <span
+                        className="text-xs font-medium text-muted-foreground tabular-nums"
+                        data-testid={`asset-group-total-${group.ACC_GROUP_NAME}`}
                       >
-                        <span className="flex min-w-0 flex-1 items-center gap-2">
-                          <span className="truncate text-xs sm:text-sm">{asset.NIC_NAME}</span>
-                          {asset.IS_SHOW === 0 && (
-                            <EyeOff
-                              aria-label="Disembunyikan"
-                              className="size-3.5 shrink-0 text-muted-foreground"
-                            />
+                        {formatCurrency(groupTotal, mainCurrency)}
+                      </span>
+                    </div>
+
+                    <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
+                      {cycles && (
+                        <>
+                          <CardCycleRow
+                            label={t.asset.mustPay}
+                            payLabel={t.asset.paymentDate}
+                            cycle={cycles.payable}
+                            amount={computeCardCycleAmounts(cycles, transactions, cardAsset!.uid).payableAmount}
+                            currency={currencyFor(cardAsset!)}
+                            testId={`card-payable-${group.ACC_GROUP_NAME}`}
+                          />
+                          <CardCycleRow
+                            label={t.asset.willPay}
+                            payLabel={t.asset.paymentDate}
+                            cycle={cycles.upcoming}
+                            amount={computeCardCycleAmounts(cycles, transactions, cardAsset!.uid).upcomingAmount}
+                            currency={currencyFor(cardAsset!)}
+                            testId={`card-upcoming-${group.ACC_GROUP_NAME}`}
+                          />
+                        </>
+                      )}
+                      {groupAssets.map((asset) => (
+                        <button
+                          key={asset.uid}
+                          type="button"
+                          data-testid={`asset-row-${asset.NIC_NAME}`}
+                          onClick={() => setDetailAsset(asset)}
+                          className={cn(
+                            'flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors',
+                            'hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25 active:bg-muted',
                           )}
-                        </span>
-                        <span className="shrink-0 text-xs font-medium tabular-nums sm:text-sm">
-                          {formatCurrency(balanceFor(asset), currencyFor(asset))}
-                        </span>
-                        <ChevronRight
-                          aria-hidden="true"
-                          className="size-4 shrink-0 text-muted-foreground"
-                        />
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Menu Aset */}
-      <Overlay
-        open={menuOpen}
-        onClose={() => setMenuOpen(false)}
-        align="bottom"
-        label="Menu aset"
-        testId="asset-menu"
-      >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-0">
-          <MenuItem
-            icon={<Plus className="size-4" />}
-            label={t.asset.menuAdd}
-            testId="asset-menu-add"
-            onClick={openAdd}
-          />
-          <MenuItem
-            icon={<Eye className="size-4" />}
-            label={t.asset.menuVisibility}
-            testId="asset-menu-visibility"
-            onClick={() => {
-              setMenuOpen(false)
-              setVisibilityOpen(true)
-            }}
-          />
-          <MenuItem
-            icon={<Trash2 className="size-4" />}
-            label={t.asset.menuDelete}
-            testId="asset-menu-delete"
-            onClick={() => {
-              setMenuOpen(false)
-              setDeleteOpen(true)
-            }}
-          />
-          <MenuItem
-            icon={<ArrowUpDown className="size-4" />}
-            label={t.asset.menuReorder}
-            testId="asset-menu-reorder"
-            onClick={() => {
-              setMenuOpen(false)
-              setReorderOpen(true)
-            }}
-          />
+                        >
+                          <span className="flex min-w-0 flex-1 items-center gap-2">
+                            <span className="truncate text-sm font-medium text-foreground">
+                              {asset.NIC_NAME}
+                            </span>
+                            {asset.IS_SHOW === 0 && (
+                              <EyeOff
+                                aria-label="Disembunyikan"
+                                className="size-3.5 shrink-0 text-muted-foreground"
+                              />
+                            )}
+                          </span>
+                          <span className="shrink-0 text-sm font-medium text-foreground tabular-nums">
+                            {formatCurrency(balanceFor(asset), currencyFor(asset))}
+                          </span>
+                          <ChevronRight
+                            aria-hidden="true"
+                            className="size-4 shrink-0 text-muted-foreground"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )
+              })}
+            </div>
+          )}
         </div>
-      </Overlay>
 
-      <AssetDetail
-        open={detailAsset !== null}
-        asset={detailAsset}
-        onClose={() => {
-          setDetailAsset(null)
-          void load()
-        }}
-        onEdit={async (asset) => {
-          await openEdit(asset)
-        }}
-      />
-
-      {formOpen && (
-        <AssetForm
-          key={editing?.id ?? 'new'}
-          open
-          asset={editing}
-          initialBalance={editing ? (balances.get(editing.uid) ?? 0) : 0}
-          groups={groups}
-          initialGroupUid={formGroupUid}
-          onClose={() => setFormOpen(false)}
-          onSaved={async () => {
-            setFormOpen(false)
-            if (editing?.uid && detailAsset?.uid === editing.uid) {
-              const refreshed = await getAssetByUid(editing.uid)
-              if (refreshed) setDetailAsset(refreshed)
-            }
-            await load()
+        {/* Menu Aset */}
+        <Overlay
+          open={menuOpen}
+          onClose={() => {
+            setDragStartY(null)
+            setDragOffsetY(0)
+            setMenuOpen(false)
           }}
-          onDeleted={async () => {
-            if (editing?.id) await softDeleteAsset(editing.id)
-            setFormOpen(false)
+          align="bottom"
+          label="Menu aset"
+          testId="asset-menu"
+        >
+          <div
+            style={{
+              transform: dragOffsetY > 0 ? `translateY(${dragOffsetY}px)` : undefined,
+              transition: dragStartY !== null ? 'none' : 'transform 200ms ease-out',
+            }}
+            className="mx-auto flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out"
+          >
+            <div
+              className="touch-none select-none cursor-grab pb-3 active:cursor-grabbing"
+              onPointerDown={(e) => {
+                e.currentTarget.setPointerCapture(e.pointerId)
+                setDragStartY(e.clientY)
+              }}
+              onPointerMove={(e) => {
+                if (dragStartY === null) return
+                const delta = e.clientY - dragStartY
+                setDragOffsetY(delta > 0 ? delta : 0)
+              }}
+              onPointerUp={() => {
+                if (dragOffsetY > 80) setMenuOpen(false)
+                setDragStartY(null)
+                setDragOffsetY(0)
+              }}
+              onPointerCancel={() => {
+                setDragStartY(null)
+                setDragOffsetY(0)
+              }}
+            >
+              <div className="mx-auto h-1 w-10 rounded-full bg-muted-foreground/35" aria-hidden="true" />
+            </div>
+            <div className="divide-y divide-border/40">
+              <MenuItem
+                icon={<Plus className="size-4" />}
+                label={t.asset.menuAdd}
+                testId="asset-menu-add"
+                onClick={openAdd}
+              />
+              <MenuItem
+                icon={<Eye className="size-4" />}
+                label={t.asset.menuVisibility}
+                testId="asset-menu-visibility"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setVisibilityOpen(true)
+                }}
+              />
+              <MenuItem
+                icon={<Trash2 className="size-4" />}
+                label={t.asset.menuDelete}
+                testId="asset-menu-delete"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setDeleteOpen(true)
+                }}
+              />
+              <MenuItem
+                icon={<ArrowUpDown className="size-4" />}
+                label={t.asset.menuReorder}
+                testId="asset-menu-reorder"
+                onClick={() => {
+                  setMenuOpen(false)
+                  setReorderOpen(true)
+                }}
+              />
+            </div>
+          </div>
+        </Overlay>
+
+        <AssetDetail
+          open={detailAsset !== null}
+          asset={detailAsset}
+          onClose={() => {
             setDetailAsset(null)
-            await load()
+            void load()
+          }}
+          onEdit={async (asset) => {
+            await openEdit(asset)
           }}
         />
-      )}
 
-      <AssetVisibilityScreen
-        open={visibilityOpen}
-        onClose={() => setVisibilityOpen(false)}
-        onChanged={load}
-        onEdit={(asset) => {
-          setVisibilityOpen(false)
-          openEdit(asset)
-        }}
-      />
+        {formOpen && (
+          <AssetForm
+            key={editing?.id ?? 'new'}
+            open
+            asset={editing}
+            initialBalance={editing ? (balances.get(editing.uid) ?? 0) : 0}
+            groups={groups}
+            initialGroupUid={formGroupUid}
+            onClose={() => setFormOpen(false)}
+            onSaved={async () => {
+              setFormOpen(false)
+              if (editing?.uid && detailAsset?.uid === editing.uid) {
+                const refreshed = await getAssetByUid(editing.uid)
+                if (refreshed) setDetailAsset(refreshed)
+              }
+              await load()
+            }}
+            onDeleted={async () => {
+              if (editing?.id) await softDeleteAsset(editing.id)
+              setFormOpen(false)
+              setDetailAsset(null)
+              await load()
+            }}
+          />
+        )}
 
-      <AssetDeleteScreen
-        open={deleteOpen}
-        onClose={() => setDeleteOpen(false)}
-        onChanged={load}
-      />
+        <AssetVisibilityScreen
+          open={visibilityOpen}
+          onClose={() => setVisibilityOpen(false)}
+          onChanged={load}
+          onEdit={(asset) => {
+            setVisibilityOpen(false)
+            openEdit(asset)
+          }}
+        />
 
-      <AssetReorderScreen
-        open={reorderOpen}
-        onClose={() => setReorderOpen(false)}
-        onChanged={load}
-      />
+        <AssetDeleteScreen
+          open={deleteOpen}
+          onClose={() => setDeleteOpen(false)}
+          onChanged={load}
+        />
+
+        <AssetReorderScreen
+          open={reorderOpen}
+          onClose={() => setReorderOpen(false)}
+          onChanged={load}
+        />
       </section>
     </div>
   )
@@ -452,7 +493,7 @@ function SummaryItem({
 
   return (
     <div className="min-w-0">
-      <dt className="truncate text-[10px] sm:text-xs text-muted-foreground">{label}</dt>
+      <dt className="truncate text-[10px] font-medium text-muted-foreground sm:text-xs">{label}</dt>
       <dd
         data-testid={testId}
         title={value}
@@ -463,7 +504,7 @@ function SummaryItem({
             : isLong
             ? 'text-[11px] sm:text-[12px] md:text-base'
             : 'text-xs sm:text-sm md:text-base',
-          emphasis && 'text-primary',
+          emphasis ? 'text-primary' : 'text-foreground',
         )}
       >
         {value}
@@ -490,7 +531,7 @@ function CardCycleRow({
   return (
     <div
       data-testid={testId}
-      className="flex items-center justify-between gap-2 border-b bg-secondary/30 px-3 py-2 text-xs"
+      className="flex items-center justify-between gap-2 bg-muted/40 px-4 py-2.5 text-xs"
     >
       <span className="text-muted-foreground">{label}</span>
       <span className="flex items-center gap-2 tabular-nums">
@@ -498,7 +539,7 @@ function CardCycleRow({
           {formatDayMonth(cycle.start)} ~ {formatDayMonth(cycle.end)} ({payLabel}:{' '}
           {formatDayMonth(cycle.pay)})
         </span>
-        <span className="font-medium">{formatCurrency(amount, currency)}</span>
+        <span className="font-medium text-foreground">{formatCurrency(amount, currency)}</span>
       </span>
     </div>
   )
@@ -520,9 +561,9 @@ function MenuItem({
       type="button"
       data-testid={testId}
       onClick={onClick}
-      className="flex w-full items-center gap-3 border-b px-4 py-3.5 text-left text-sm transition-colors last:border-b-0 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      className="flex w-full items-center gap-3 px-5 py-3.5 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25 active:bg-muted"
     >
-      <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-[12px] bg-muted text-muted-foreground">
         {icon}
       </span>
       {label}

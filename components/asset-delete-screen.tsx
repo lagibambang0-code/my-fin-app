@@ -1,9 +1,11 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { ChevronLeft, RotateCcw, Trash2 } from 'lucide-react'
+import { RotateCcw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { FullScreenSheet } from '@/components/ui/overlay'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { cn } from '@/lib/utils'
 import {
   type Asset,
@@ -36,6 +38,7 @@ export function AssetDeleteScreen({ open, onClose, onChanged }: DeleteScreenProp
   const [currencyMap, setCurrencyMap] = useState<Record<string, Currency>>({})
   const [balances, setBalances] = useState<Map<string, number>>(new Map())
   const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [confirmOpen, setConfirmOpen] = useState(false)
   const [lastDeleted, setLastDeleted] = useState<number[]>([])
 
   const load = useCallback(async () => {
@@ -76,14 +79,16 @@ export function AssetDeleteScreen({ open, onClose, onChanged }: DeleteScreenProp
     })
   }
 
-  async function remove(asset: Asset) {
-    await softDeleteAsset(asset.id!)
-    setSelected((prev) => {
-      const next = new Set(prev)
-      next.delete(asset.uid)
-      return next
-    })
-    setLastDeleted((prev) => [...prev, asset.id!])
+  async function removeSelected() {
+    const toDelete = assets.filter((a) => selected.has(a.uid) && a.id !== undefined)
+    const ids: number[] = []
+    for (const asset of toDelete) {
+      await softDeleteAsset(asset.id!)
+      ids.push(asset.id!)
+    }
+    setSelected(new Set())
+    setConfirmOpen(false)
+    setLastDeleted((prev) => [...prev, ...ids])
     await load()
     onChanged()
   }
@@ -97,24 +102,23 @@ export function AssetDeleteScreen({ open, onClose, onChanged }: DeleteScreenProp
 
   return (
     <FullScreenSheet open={open} testId="asset-delete-screen">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/80 px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
-        <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">Hapus aset</h1>
-      </header>
+      <PageHeader
+        title="Hapus aset"
+        onBack={onClose}
+        backLabel="Kembali"
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg px-4 py-4">
+        <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
           {lastDeleted.length > 0 && (
             <div
               role="status"
-              className="mb-3 flex items-center justify-between gap-2 rounded-lg border bg-secondary/50 p-3"
+              className="flex items-center justify-between gap-2 rounded-[12px] border border-border/60 bg-card p-3.5 shadow-sm"
             >
               <span className="text-sm text-muted-foreground">
                 {lastDeleted.length} aset dihapus
               </span>
-              <Button variant="outline" size="sm" onClick={restoreAll}>
+              <Button variant="outline" size="sm" className="rounded-[12px]" onClick={restoreAll}>
                 <RotateCcw className="size-3.5" />
                 Pulihkan
               </Button>
@@ -125,48 +129,41 @@ export function AssetDeleteScreen({ open, onClose, onChanged }: DeleteScreenProp
             const rows = assets.filter((a) => a.groupUid === group.uid)
             if (rows.length === 0) return null
             return (
-              <section key={group.uid} className="mb-4">
-                <h2 className="mb-1 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+              <section key={group.uid}>
+                <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                   {group.ACC_GROUP_NAME}
                 </h2>
-                <ul className="space-y-1">
+                <ul className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
                   {rows.map((asset) => {
                     const isChecked = selected.has(asset.uid)
                     const currency = currencyMap[asset.currencyUid] ?? mainCurrency
                     return (
-                      <li
-                        key={asset.uid}
-                        data-testid={`delete-row-${asset.NIC_NAME}`}
-                        className={cn(
-                          'flex items-center gap-3 rounded-xl border p-2 pl-3 transition-colors',
-                          isChecked ? 'border-primary/50 bg-accent' : 'bg-card',
-                        )}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={() => toggle(asset.uid)}
-                          aria-label={`Pilih aset ${asset.NIC_NAME}`}
-                          data-testid={`delete-check-${asset.NIC_NAME}`}
-                          className="size-4 shrink-0 rounded text-primary focus:ring-primary"
-                        />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-sm">{asset.NIC_NAME}</span>
-                          <span className="block text-xs text-muted-foreground tabular-nums">
-                            {formatCurrency(balances.get(asset.uid) ?? 0, currency)}
+                      <li key={asset.uid}>
+                        <button
+                          type="button"
+                          data-testid={`delete-row-${asset.NIC_NAME}`}
+                          onClick={() => toggle(asset.uid)}
+                          className={cn(
+                            'flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/40 active:bg-muted/60',
+                            isChecked ? 'bg-primary/5' : 'bg-card',
+                          )}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            readOnly
+                            tabIndex={-1}
+                            aria-label={`Pilih aset ${asset.NIC_NAME}`}
+                            data-testid={`delete-check-${asset.NIC_NAME}`}
+                            className="pointer-events-none size-5 shrink-0 rounded text-primary accent-primary"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-foreground">{asset.NIC_NAME}</span>
+                            <span className="block text-xs text-muted-foreground tabular-nums">
+                              {formatCurrency(balances.get(asset.uid) ?? 0, currency)}
+                            </span>
                           </span>
-                        </span>
-                        {isChecked && (
-                          <Button
-                            variant="destructive"
-                            size="icon-sm"
-                            aria-label={`Hapus aset ${asset.NIC_NAME}`}
-                            data-testid={`delete-trash-${asset.NIC_NAME}`}
-                            onClick={() => remove(asset)}
-                          >
-                            <Trash2 className="size-4" />
-                          </Button>
-                        )}
+                        </button>
                       </li>
                     )
                   })}
@@ -179,6 +176,34 @@ export function AssetDeleteScreen({ open, onClose, onChanged }: DeleteScreenProp
           )}
         </div>
       </div>
+
+      {selected.size > 0 && (
+        <div className="sticky bottom-0 z-20 border-t border-border/60 bg-card/95 px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md md:px-10">
+          <Button
+            type="button"
+            variant="destructive"
+            data-testid="delete-confirm-bar"
+            onClick={() => setConfirmOpen(true)}
+            className="h-12 w-full rounded-[12px] font-bold shadow-sm active:scale-[0.99]"
+          >
+            <Trash2 className="size-4" />
+            Hapus {selected.size} aset
+          </Button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        variant="stitch"
+        icon="trash"
+        destructive
+        title={`Hapus ${selected.size} aset?`}
+        description="Aset yang dipilih akan dihapus. Anda masih dapat memulihkannya kembali."
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        onConfirm={() => void removeSelected()}
+        onCancel={() => setConfirmOpen(false)}
+      />
     </FullScreenSheet>
   )
 }

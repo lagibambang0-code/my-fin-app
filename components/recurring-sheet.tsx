@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { CalendarClock, Check, ChevronLeft, Layers, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { Numpad, applyNumpadKey, type NumpadKey } from '@/components/ui/numpad'
 import { FullScreenSheet, Overlay } from '@/components/ui/overlay'
 import { cn } from '@/lib/utils'
@@ -53,7 +54,8 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
         testId="recurring-sheet"
         label="Berulang/cicil"
       >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-0">
+        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out md:max-w-md md:rounded-[12px] md:border md:pt-0 md:pb-0">
+          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/35 md:hidden" aria-hidden="true" />
           <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
             <h2 className="text-base font-bold">Berulang/cicil</h2>
             <button
@@ -72,7 +74,7 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
                 type="button"
                 data-testid="recurring-menu-repeat"
                 onClick={() => setStage('repeat')}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full items-center gap-3 rounded-[12px] px-3 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <CalendarClock aria-hidden="true" className="size-4" />
@@ -91,7 +93,7 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
                 type="button"
                 data-testid="recurring-menu-installment"
                 onClick={() => setStage('installment')}
-                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex w-full items-center gap-3 rounded-[12px] px-3 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                   <Layers aria-hidden="true" className="size-4" />
@@ -114,7 +116,7 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
                     onChange(CLEAR)
                     onClose()
                   }}
-                  className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="mt-1 flex w-full items-center gap-3 rounded-[12px] px-3 py-3 text-left text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X aria-hidden="true" className="size-4" />
                   Hapus pengaturan berulang
@@ -152,7 +154,7 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
                           onClose()
                         }}
                         className={cn(
-                          'flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors',
+                          'flex w-full items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors',
                           'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                           isSelected && 'bg-accent text-accent-foreground',
                         )}
@@ -170,22 +172,16 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
       </Overlay>
 
       <FullScreenSheet open={stage === 'installment'} onClose={() => setStage('menu')} testId="installment-screen" variant="drawer">
-        <header className="flex items-center gap-2 border-b px-3 py-2.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            onClick={() => setStage('menu')}
-          >
-            <ChevronLeft aria-hidden="true" className="size-5" />
-          </Button>
-          <h1 className="text-lg font-bold tracking-tight">Cicil</h1>
-        </header>
+        <PageHeader
+          title="Cicil"
+          onBack={() => setStage('menu')}
+          backLabel="Kembali"
+        />
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-5 py-6 md:px-10">
             <p className="text-sm text-muted-foreground">Input cicilan bulanan</p>
-            <dl className="mt-3 rounded-2xl border bg-card p-4">
+            <dl className="mt-3 rounded-[12px] border border-border/60 bg-card p-4 shadow-sm">
               <dt className="text-xs text-muted-foreground">Jumlah bulan</dt>
               <dd
                 className="mt-1 text-3xl font-bold tabular-nums"
@@ -196,11 +192,11 @@ export function RecurringSheet({ open, value, onChange, onClose }: RecurringShee
             </dl>
           </div>
 
-          <div className="border-t bg-card/75 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl">
+          <div className="border-t border-border/60 bg-card/95 px-5 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:px-10">
             <Numpad onKey={handleKey} decimals={0} />
             <Button
               type="button"
-              className="mt-3 h-11 w-full"
+              className="mt-3 h-12 w-full rounded-[12px] font-bold shadow-sm transition-all active:scale-95"
               data-testid="installment-save"
               disabled={!(Number(raw) > 0)}
               onClick={() => {

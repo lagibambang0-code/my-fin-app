@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, Settings2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Settings2 } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { useTranslation } from '@/components/language-provider'
 import { initDB, getSettingByKey, setSetting } from '@/lib/db'
 import { cn } from '@/lib/utils'
@@ -51,71 +51,69 @@ export function SwipeGestureSettingsScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="swipe-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.settings.swipe}</h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.settings.swipe}
+        backTestId="swipe-back"
+        onBack={() => router.back()}
+      />
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-10 md:pb-8" data-testid="swipe-settings">
-        <div className="rounded-xl border border-dashed px-3 py-3 text-xs text-pretty text-muted-foreground">
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-6 md:px-10" data-testid="swipe-settings">
+        <div className="rounded-[12px] border border-dashed border-border/80 bg-card/50 px-4 py-3 text-xs leading-5 text-pretty text-muted-foreground">
           <p>
             {t.swipe.helpText}
           </p>
         </div>
 
-        <div className="space-y-3">
-          {SWIPE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              data-testid={`swipe-option-${option.value}`}
-              onClick={() => void handleSelect(option.value)}
-              className={cn(
-                'w-full rounded-2xl border px-4 py-3.5 text-left transition-colors',
-                mode === option.value
-                  ? 'border-primary bg-primary/5'
-                  : 'border-border hover:bg-muted/50',
-              )}
-            >
-              <div className="flex items-center gap-3">
+        <div
+          role="radiogroup"
+          aria-label={t.settings.swipe}
+          className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm"
+        >
+          {SWIPE_OPTIONS.map((option) => {
+            const selected = mode === option.value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                data-testid={`swipe-option-${option.value}`}
+                onClick={() => void handleSelect(option.value)}
+                className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-inset active:bg-muted"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                    selected
+                      ? 'border-primary bg-primary'
+                      : 'border-muted-foreground/40 bg-transparent',
+                  )}
+                >
+                  {selected && <span className="size-2 rounded-full bg-primary-foreground" />}
+                </span>
                 <span
                   className={cn(
-                    'flex size-9 shrink-0 items-center justify-center rounded-lg',
-                    mode === option.value
-                      ? 'bg-primary text-primary-foreground'
+                    'flex size-9 shrink-0 items-center justify-center rounded-[12px]',
+                    selected
+                      ? 'bg-primary/10 text-primary'
                       : 'bg-muted text-muted-foreground',
                   )}
                 >
-                  <Settings2 className="size-4" />
+                  <Settings2 className="size-4" aria-hidden="true" />
                 </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground">
                     {option.value === 'change_date' ? t.swipe.changePeriod : t.swipe.disable}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
+                  </span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
                     {option.value === 'change_date' ? t.swipe.changePeriodDesc : t.swipe.disableDesc}
-                  </p>
-                </div>
-                {mode === option.value && (
-                  <span className="size-2 rounded-full bg-primary" />
-                )}
-              </div>
-            </button>
-          ))}
+                  </span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       </div>
     </div>

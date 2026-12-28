@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { AlertCircle, Check, ChevronDown, ChevronLeft, Trash2 } from 'lucide-react'
+import { AlertCircle, Check, ChevronDown, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { Switch } from '@/components/ui/switch'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { PickerSheet, type PickerItem } from '@/components/ui/picker-sheet'
@@ -47,7 +48,7 @@ type AssetFormProps = {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'h-12 w-full rounded-[12px] border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25'
 
 export function AssetForm({
   open,
@@ -386,24 +387,25 @@ export function AssetForm({
 
   return (
     <FullScreenSheet open={open} onClose={onClose} testId="asset-form" variant="drawer">
-      <header className="flex items-center gap-2 border-b px-4 py-2.5">
-        <Button variant="ghost" size="icon-sm" aria-label="Tutup" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">{title}</h1>
-        {(asset?.id != null || !!asset?.uid) && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t.asset.menuDelete}
-            data-testid="asset-delete"
-            onClick={() => setConfirmDelete(true)}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-          >
-            <Trash2 className="size-5" />
-          </Button>
-        )}
-      </header>
+      <PageHeader
+        title={title}
+        onBack={onClose}
+        backLabel="Tutup"
+        rightAction={
+          (asset?.id != null || !!asset?.uid) ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t.asset.menuDelete}
+              data-testid="asset-delete"
+              onClick={() => setConfirmDelete(true)}
+              className="size-10 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive active:scale-95"
+            >
+              <Trash2 className="size-5" />
+            </Button>
+          ) : undefined
+        }
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <form
@@ -411,7 +413,7 @@ export function AssetForm({
             e.preventDefault()
             handleSave()
           }}
-          className="mx-auto w-full max-w-lg space-y-4 px-4 py-4 pb-28"
+          className="mx-auto w-full max-w-lg space-y-5 px-5 py-6 pb-28 md:px-10"
         >
           <Field label={t.asset.group} htmlFor="asset-group">
             <button
@@ -420,8 +422,8 @@ export function AssetForm({
               data-testid="asset-group-field"
               onClick={() => setPicker('group')}
               className={cn(
-                'flex w-full items-center justify-between rounded-lg border border-input bg-background px-3 py-2.5 text-left text-sm',
-                'focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex h-12 w-full items-center justify-between rounded-[12px] border border-input bg-background px-3.5 text-left text-sm text-foreground',
+                'focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
               )}
             >
               <span className="truncate">{selectedGroup?.ACC_GROUP_NAME ?? t.asset.group}</span>
@@ -449,7 +451,7 @@ export function AssetForm({
                   data-testid="asset-currency-button"
                   aria-label="Pilih mata uang"
                   onClick={() => setPicker('currency')}
-                  className="shrink-0 rounded-lg border border-input bg-background px-3 py-2.5 text-sm font-medium tabular-nums focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-12 shrink-0 rounded-[12px] border border-input bg-background px-3.5 text-sm font-medium text-foreground tabular-nums focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
                 >
                   {currency?.SYMBOL ?? 'Rp'}
                 </button>
@@ -463,12 +465,12 @@ export function AssetForm({
                   className={cn(inputClass, 'tabular-nums')}
                 />
               </div>
-              <p id="asset-total-hint" className="mt-1 text-xs text-muted-foreground">
+              <p id="asset-total-hint" className="mt-1.5 text-xs text-muted-foreground">
                 {t.asset.initialBalanceHelp}
               </p>
             </Field>
           ) : (
-            <div className="rounded-xl border bg-muted/40 p-3 text-xs text-muted-foreground">
+            <div className="rounded-[12px] border border-border/60 bg-muted/40 p-3.5 text-xs text-muted-foreground">
               Kartu debit menggunakan saldo dari rekening yang terhubung.
             </div>
           )}
@@ -485,7 +487,7 @@ export function AssetForm({
           </Field>
 
           {hasPayer && (
-            <div className="space-y-4 rounded-xl border bg-secondary/30 p-3">
+            <div className="space-y-4 rounded-[12px] border border-border/60 bg-card p-4 shadow-sm">
               <Field label={isDebitCard ? 'Akun terhubung' : t.asset.payWith} htmlFor="asset-pay-field">
                 <button
                   id="asset-pay-field"
@@ -493,8 +495,8 @@ export function AssetForm({
                   data-testid="asset-pay-field"
                   onClick={() => setPicker('pay')}
                   className={cn(
-                    'flex w-full items-center justify-between rounded-lg border border-input bg-background px-3 py-2.5 text-left text-sm',
-                    'focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    'flex h-12 w-full items-center justify-between rounded-[12px] border border-input bg-background px-3.5 text-left text-sm text-foreground',
+                    'focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25',
                   )}
                 >
                   <span className="truncate">{payAsset?.NIC_NAME ?? 'Pilih aset'}</span>
@@ -554,7 +556,7 @@ export function AssetForm({
             </div>
           )}
 
-          <div className="divide-y rounded-xl border">
+          <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
             {!isDebitCard && (
               <ToggleRow
                 label={t.asset.includeInTotal}
@@ -577,7 +579,7 @@ export function AssetForm({
             <div
               id="asset-form-error"
               role="alert"
-              className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-destructive"
+              className="flex items-center gap-2 rounded-[12px] border border-destructive/30 bg-destructive/10 p-3.5 text-destructive"
             >
               <AlertCircle className="size-4 shrink-0" />
               <span className="text-sm">{error}</span>
@@ -586,14 +588,14 @@ export function AssetForm({
         </form>
       </div>
 
-      <div className="border-t bg-background/95 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur">
+      <div className="border-t border-border/60 bg-card/95 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:px-10">
         <div className="mx-auto flex w-full max-w-lg justify-end">
           <Button
             type="button"
             data-testid="asset-save"
             disabled={saving}
             onClick={handleSave}
-            className="min-w-32"
+            className="h-12 min-w-32 rounded-[12px] px-5 font-bold shadow-sm transition-all active:scale-95"
           >
             <Check className="size-4" />
             {t.common.save}
@@ -640,6 +642,7 @@ export function AssetForm({
 
       <ConfirmDialog
         open={confirmDelete}
+        variant="stitch"
         title={t.asset.deleteAccountPrompt}
         description={t.asset.deleteAccountPrompt}
         confirmLabel={t.common.yes}
@@ -667,6 +670,9 @@ export function AssetForm({
 
       <ConfirmDialog
         open={balanceDiffPrompt !== null}
+        variant="stitch"
+        showIcon={false}
+        align="left"
         title="Selisih saldo"
         description={
           balanceDiffPrompt && balanceDiffPrompt.diff > 0

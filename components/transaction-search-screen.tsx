@@ -64,9 +64,9 @@ export function TransactionSearchScreen({
 
   return (
     <FullScreenSheet open={open} testId="search-screen">
-      <header className="sticky top-0 z-30 border-b bg-background/85 px-3 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-border/60 bg-card/95 px-5 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] shadow-sm backdrop-blur-md md:px-10">
         <div className="mx-auto flex w-full max-w-lg items-center gap-2">
-          <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
+          <Button variant="ghost" size="icon" className="size-10 rounded-full hover:bg-muted active:scale-95" aria-label="Kembali" onClick={onClose}>
             <ChevronLeft className="size-5" />
           </Button>
           <form
@@ -78,7 +78,7 @@ export function TransactionSearchScreen({
           >
             <Search
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <input
               type="search"
@@ -87,12 +87,13 @@ export function TransactionSearchScreen({
               value={input}
               onChange={(event) => setInput(event.target.value)}
               placeholder="Cari catatan atau deskripsi"
-              className="w-full rounded-lg border border-input bg-background py-2 pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="h-12 w-full rounded-[12px] border border-input bg-background py-2 pr-3.5 pl-10 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
             />
           </form>
           <Button
             variant="ghost"
-            size="icon-sm"
+            size="icon"
+            className="size-10 rounded-full hover:bg-muted active:scale-95"
             aria-label="Filter pencarian"
             aria-pressed={isFilterActive(filter)}
             data-testid="search-filter-button"
@@ -104,7 +105,7 @@ export function TransactionSearchScreen({
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg space-y-3 px-4 py-4">
+        <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-6 md:px-10">
           <p className="text-xs text-muted-foreground">
             Tekan Enter untuk mencari. Kata kunci mencakup catatan dan deskripsi.
           </p>
@@ -122,7 +123,7 @@ export function TransactionSearchScreen({
               }
             />
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
               {results.map((tx) => (
                 <TransactionRow
                   key={tx.uid}

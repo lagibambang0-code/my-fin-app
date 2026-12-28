@@ -6,11 +6,9 @@ import { useTranslation } from '@/components/language-provider'
 import { Overlay } from '@/components/ui/overlay'
 import { cn } from '@/lib/utils'
 import type { Transaction } from '@/lib/db'
-import { formatAmount, formatCurrency, fromIso, toIso, WEEKDAYS_FULL } from '@/lib/format'
+import { formatCurrency, fromIso, toIso, WEEKDAYS_FULL } from '@/lib/format'
 import { summarize, totalsByDate } from '@/lib/transaction-utils'
 import { TransactionRow, TransactionsEmpty, type Lookups } from '@/components/transaction-list'
-
-const WEEK_HEADERS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 
 /** "Kalender" sub-tab: monthly grid with a per-day total in every cell. */
 export function TransactionCalendar({
@@ -60,16 +58,16 @@ export function TransactionCalendar({
   const selectedTotal = useMemo(() => summarize(selectedRows), [selectedRows])
 
   return (
-    <div className="space-y-3">
-      <div className="overflow-hidden rounded-2xl border bg-card">
-        <div className="flex items-baseline justify-between gap-2 border-b bg-secondary/30 px-3 py-2">
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
+        <div className="flex items-baseline justify-between gap-2 border-b border-border/40 bg-muted/40 px-4 py-2.5">
           <span className="text-xs text-muted-foreground">Total periode</span>
           <span className="text-sm font-semibold tabular-nums" data-testid="calendar-total">
             {formatCurrency(summary.total, lookups.currency)}
           </span>
         </div>
 
-        <div className="grid grid-cols-7 border-b bg-secondary/20">
+        <div className="grid grid-cols-7 border-b border-border/40 bg-muted/20">
           {weekHeaders.map((label) => (
             <span
               key={label}
@@ -83,7 +81,13 @@ export function TransactionCalendar({
         <div className="grid grid-cols-7">
           {cells.map((iso, index) => {
             if (!iso) {
-              return <span key={`blank-${index}`} aria-hidden="true" className="min-h-14 border-b border-r last:border-r-0" />
+              return (
+                <span
+                  key={`blank-${index}`}
+                  aria-hidden="true"
+                  className="min-h-14 border-r border-b border-border/40 last:border-r-0"
+                />
+              )
             }
             const total = totals.get(iso) ?? 0
             const day = fromIso(iso).getDate()
@@ -96,8 +100,8 @@ export function TransactionCalendar({
                 aria-label={`${WEEKDAYS_FULL[fromIso(iso).getDay()]} ${day}, total ${formatCurrency(total, lookups.currency)}`}
                 onClick={() => setSelectedDay(iso)}
                 className={cn(
-                  'flex min-h-14 flex-col items-center justify-center gap-0.5 border-b border-r px-0.5 py-1 transition-colors last:border-r-0',
-                  'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+                  'flex min-h-14 flex-col items-center justify-center gap-0.5 border-r border-b border-border/40 px-0.5 py-1 transition-colors last:border-r-0',
+                  'hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/25',
                 )}
               >
                 <span className="text-xs font-semibold tabular-nums">{day}</span>
@@ -108,7 +112,7 @@ export function TransactionCalendar({
                       total >= 0 ? 'text-primary' : 'text-destructive',
                     )}
                   >
-                    {formatAmount(total)}
+                    {formatCurrency(total, lookups.currency)}
                   </span>
                 ) : (
                   <span className="text-[10px] leading-tight text-transparent">–</span>
@@ -126,8 +130,10 @@ export function TransactionCalendar({
         testId="calendar-day-dialog"
         label="Ringkasan hari"
       >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-0">
-          <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <div className="mx-auto flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out">
+          <div className="mx-auto mb-3 h-1 w-10 shrink-0 rounded-full bg-muted-foreground/35" />
+
+          <div className="flex items-center justify-between gap-2 border-b border-border/40 px-5 pb-3">
             <div className="min-w-0">
               <h2 className="truncate text-base font-bold" data-testid="calendar-day-title">
                 {selectedDay
@@ -143,7 +149,7 @@ export function TransactionCalendar({
               type="button"
               onClick={() => setSelectedDay(null)}
               aria-label="Tutup"
-              className="flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
             >
               <X aria-hidden="true" className="size-4" />
             </button>
@@ -153,7 +159,7 @@ export function TransactionCalendar({
             {selectedRows.length === 0 ? (
               <TransactionsEmpty hint={t.transaction.emptyDate} />
             ) : (
-              <div className="overflow-hidden rounded-xl border bg-card">
+              <div className="overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
                 {selectedRows.map((tx) => (
                   <TransactionRow
                     key={tx.uid}

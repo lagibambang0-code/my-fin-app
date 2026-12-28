@@ -1,8 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { Delete, ChevronLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Delete } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { cn } from '@/lib/utils'
 
 type PasswordMode = 'set' | 'verify'
@@ -61,18 +61,13 @@ export function PasswordScreen({ mode, onPinSet, onPinVerified, onCancel }: Pass
 
   return (
     <div className="fixed inset-0 z-[90] flex flex-col bg-background">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6">
-        <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon-sm" aria-label="Kembali" data-testid="password-back" onClick={onCancel}>
-            <ChevronLeft className="size-5" />
-          </Button>
-          <h1 className="text-lg font-bold tracking-tight">
-            {mode === 'set' ? 'Atur kata sandi' : 'Masukan kata sandi'}
-          </h1>
-        </div>
-      </header>
+      <PageHeader
+        title={mode === 'set' ? 'Atur kata sandi' : 'Masukan kata sandi'}
+        onBack={() => onCancel?.()}
+        backTestId="password-back"
+      />
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-6">
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 px-5 py-6 md:px-10">
         <p className="text-sm text-muted-foreground" data-testid="password-prompt">{prompt}</p>
 
         {error && (

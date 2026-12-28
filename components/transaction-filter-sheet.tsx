@@ -83,7 +83,7 @@ export function TransactionFilterSheet({
             }))
           }
           className={cn(
-            'flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm transition-colors',
+            'flex w-full items-center justify-between gap-2 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors',
             'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             selected && 'bg-accent text-accent-foreground',
           )}
@@ -112,7 +112,8 @@ export function TransactionFilterSheet({
 
   return (
     <Overlay open={open} onClose={onClose} align="bottom" testId="filter-screen" label="Filter transaksi">
-      <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-0">
+      <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out md:max-w-md md:rounded-[12px] md:border md:pt-0 md:pb-0">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/35 md:hidden" aria-hidden="true" />
         <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
           <h2 className="min-w-0 text-sm font-bold text-balance">
             Silahkan pilih item yang ingin Anda filter
@@ -157,7 +158,7 @@ export function TransactionFilterSheet({
                       <label
                         data-testid={`filter-asset-${asset.NIC_NAME}`}
                         className={cn(
-                          'flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors',
+                          'flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 text-sm transition-colors',
                           'hover:bg-secondary',
                           selected && 'bg-accent text-accent-foreground',
                         )}
@@ -196,7 +197,7 @@ export function TransactionFilterSheet({
                             setDraft((current) => ({ ...current, period: option.value }))
                           }
                           className={cn(
-                            'w-full rounded-xl px-3 py-2.5 text-sm transition-colors',
+                            'w-full rounded-[12px] px-3 py-2.5 text-sm transition-colors',
                             'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             selected && 'bg-accent text-accent-foreground',
                           )}

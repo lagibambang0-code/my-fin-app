@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, ChevronLeft } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
 import { getSettingByKey, setSetting } from '@/lib/db'
@@ -29,29 +28,18 @@ export function CardTimingSettings() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.settings.manageAsset}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">
-              {t.asset.cardAccounting}
-            </h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.settings.manageAsset}
+        title={t.asset.cardAccounting}
+        onBack={() => router.back()}
+      />
 
-      <div className="flex flex-1 flex-col px-4 md:px-10">
-        <div role="radiogroup" aria-label={t.asset.cardAccounting} className="space-y-2">
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
+        <div
+          role="radiogroup"
+          aria-label={t.asset.cardAccounting}
+          className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm"
+        >
           {[
             {
               value: '1',
@@ -74,16 +62,27 @@ export function CardTimingSettings() {
                 data-testid={`card-timing-${opt.value}`}
                 onClick={() => select(opt.value)}
                 className={cn(
-                  'flex w-full items-center justify-between gap-3 rounded-xl border p-4 text-left transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  selected ? 'border-primary bg-primary/5' : 'bg-card hover:bg-secondary',
+                  'flex w-full items-center gap-4 px-5 py-4 text-left transition-colors',
+                  'hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:ring-inset active:bg-muted',
                 )}
               >
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium">{opt.label}</span>
-                  <span className="block text-xs text-muted-foreground">{opt.description}</span>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                    selected
+                      ? 'border-primary bg-primary'
+                      : 'border-muted-foreground/40 bg-transparent',
+                  )}
+                >
+                  {selected && <span className="size-2 rounded-full bg-primary-foreground" />}
                 </span>
-                {selected && <Check className="size-4 shrink-0 text-primary" />}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-medium text-foreground">{opt.label}</span>
+                  <span className="mt-0.5 block text-xs text-muted-foreground">
+                    {opt.description}
+                  </span>
+                </span>
               </button>
             )
           })}

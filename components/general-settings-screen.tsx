@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Check, ChevronRight } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { Overlay } from '@/components/ui/overlay'
 import { useTranslation } from '@/components/language-provider'
 import {
@@ -94,21 +94,51 @@ function PickerOverlay<T extends string>({
   onSelect: (v: T) => void
   onClose: () => void
 }) {
+  const [dragStartY, setDragStartY] = useState<number | null>(null)
+  const [dragOffsetY, setDragOffsetY] = useState(0)
+
+  const handleClose = () => {
+    setDragStartY(null)
+    setDragOffsetY(0)
+    onClose()
+  }
+
   return (
-    <Overlay open={open} onClose={onClose} align="bottom" label={title}>
-      <div className="mx-auto flex max-h-[70vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-b-0 border-border/80 bg-card pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border">
-        <div className="flex items-center justify-between border-b px-4 py-3">
-          <h2 className="text-base font-bold">{title}</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex size-8 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-            aria-label="Tutup"
-          >
-            <ChevronRight className="size-4 rotate-90" />
-          </button>
+    <Overlay open={open} onClose={handleClose} align="bottom" label={title}>
+      <div
+        style={{
+          transform: dragOffsetY > 0 ? `translateY(${dragOffsetY}px)` : undefined,
+          transition: dragStartY !== null ? 'none' : 'transform 200ms ease-out',
+        }}
+        className="mx-auto flex max-h-[70vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl border border-b-0 border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out"
+      >
+        <div
+          className="touch-none select-none cursor-grab active:cursor-grabbing"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            setDragStartY(e.clientY)
+          }}
+          onPointerMove={(e) => {
+            if (dragStartY === null) return
+            const delta = e.clientY - dragStartY
+            setDragOffsetY(delta > 0 ? delta : 0)
+          }}
+          onPointerUp={() => {
+            if (dragOffsetY > 80) handleClose()
+            setDragStartY(null)
+            setDragOffsetY(0)
+          }}
+          onPointerCancel={() => {
+            setDragStartY(null)
+            setDragOffsetY(0)
+          }}
+        >
+          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/35" aria-hidden="true" />
+          <div className="border-b border-border/40 px-5 py-3">
+            <h2 className="text-base font-bold text-foreground">{title}</h2>
+          </div>
         </div>
-        <div className="overflow-y-auto">
+        <div className="overflow-y-auto divide-y divide-border/40">
           {options.map((opt) => {
             const active = opt.value === selected
             return (
@@ -120,10 +150,10 @@ function PickerOverlay<T extends string>({
                   onClose()
                 }}
                 className={cn(
-                  'flex w-full items-center justify-between px-4 py-3 text-sm transition-colors',
+                  'flex w-full items-center justify-between px-5 py-3.5 text-sm transition-colors',
                   active
                     ? 'bg-primary/10 font-semibold text-primary'
-                    : 'hover:bg-muted/50',
+                    : 'text-foreground hover:bg-muted/50',
                 )}
               >
                 <span>{opt.label}</span>
@@ -216,28 +246,15 @@ export function GeneralSettingsScreen() {
     monthDays.find((d) => d.value === monthStart)?.label ?? `${t.general.dayPrefix}${monthStart}`
   return (
     <div className="flex flex-1 flex-col" data-testid="general-settings-screen">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="general-settings-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.general.title}</h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.general.title}
+        backTestId="general-settings-back"
+        onBack={() => router.back()}
+      />
 
-      <div className="flex flex-1 flex-col gap-3 px-4 md:px-10">
-        <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10">
+        <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
           <RowButton
             label={t.general.mainCurrency}
             value={currencyLabel}

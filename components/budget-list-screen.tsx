@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { ChevronLeft, HelpCircle, Pencil, Plus } from 'lucide-react'
+import { ChevronLeft, HelpCircle, Pencil, Plus, Wallet } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { useTranslation } from '@/components/language-provider'
 import { BudgetFormSheet } from '@/components/budget-form-sheet'
 import { BudgetMonthlySheet } from '@/components/budget-monthly-sheet'
@@ -64,28 +65,18 @@ export function BudgetListScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.budget.title}
+        onBack={() => router.back()}
+        backTestId="budget-back"
+        rightAction={
           <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="budget-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.budget.title}</h1>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+            variant="default"
+            size="icon"
             aria-label="Tambah anggaran"
             data-testid="budget-add"
+            className="size-10 shrink-0 rounded-full shadow-sm transition-all active:scale-95"
             onClick={() => {
               setEditing(null)
               setFormOpen(true)
@@ -93,13 +84,15 @@ export function BudgetListScreen() {
           >
             <Plus className="size-5" />
           </Button>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="flex flex-1 flex-col gap-3 px-4 md:px-10" data-testid="budget-list">
-        <div className="flex items-start gap-2 rounded-xl border border-dashed px-3 py-3 text-xs text-muted-foreground">
-          <HelpCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <p>{t.budget.helpText}</p>
+      <div className="flex flex-1 flex-col gap-5 px-5 py-6 md:px-10" data-testid="budget-list">
+        <div className="flex items-start gap-3 rounded-[12px] border border-primary/20 bg-primary/10 p-4 text-xs text-muted-foreground">
+          <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+            <HelpCircle aria-hidden="true" className="size-4" />
+          </div>
+          <p className="leading-relaxed">{t.budget.helpText}</p>
         </div>
 
         {loaded && budgets.length === 0 ? (
@@ -110,43 +103,68 @@ export function BudgetListScreen() {
             {t.common.noData}
           </p>
         ) : (
-          <div className="space-y-1">
-            {budgets.map((budget) => (
-              <div
-                key={budget.uid}
-                data-testid={`budget-row-${budget.uid}`}
-                className="flex items-center gap-1 rounded-xl border bg-card pr-1"
-              >
-                <button
-                  type="button"
-                  data-testid={`budget-open-${budget.uid}`}
-                  onClick={() => setDetailUid(budget.uid)}
-                  className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          <div className="overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm divide-y divide-border/40">
+            {budgets.map((budget) => {
+              const name = budgetName(budget, categoryMap, t.budget.totalBudget)
+              const emojiMatch = name.match(/^(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u)
+              const emoji = emojiMatch?.[1]
+              const cleanName = emoji ? name.slice(emojiMatch[0].length) : name
+              const isTotal = !budget.targetUid
+              return (
+                <div
+                  key={budget.uid}
+                  data-testid={`budget-row-${budget.uid}`}
+                  className="flex items-center gap-1 pr-2 transition-colors hover:bg-muted/40 dark:hover:bg-[#27272a]/40"
                 >
-                  <span className="min-w-0 truncate text-sm font-medium">
-                    {budgetName(budget, categoryMap, t.budget.totalBudget)}
-                  </span>
-                  <span
-                    className="shrink-0 text-sm font-semibold tabular-nums"
-                    data-testid={`budget-amount-${budget.uid}`}
+                  <button
+                    type="button"
+                    data-testid={`budget-open-${budget.uid}`}
+                    onClick={() => setDetailUid(budget.uid)}
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
-                    {formatCurrency(budgetAmountFor(budget, overrides, year, month), currency)}
-                  </span>
-                </button>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Ubah anggaran ${budgetName(budget, categoryMap)}`}
-                  data-testid={`budget-edit-${budget.uid}`}
-                  onClick={() => {
-                    setEditing(budget)
-                    setFormOpen(true)
-                  }}
-                >
-                  <Pencil aria-hidden="true" className="size-4 text-muted-foreground" />
-                </Button>
-              </div>
-            ))}
+                    <div className="flex min-w-0 items-center gap-3.5">
+                      <div
+                        className={
+                          isTotal
+                            ? 'flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary'
+                            : 'flex size-11 shrink-0 items-center justify-center rounded-full bg-muted/70 text-xl dark:bg-[#27272a]'
+                        }
+                      >
+                        {isTotal ? (
+                          <Wallet className="size-5" aria-hidden="true" />
+                        ) : emoji ? (
+                          <span aria-hidden="true">{emoji}</span>
+                        ) : (
+                          <Wallet className="size-5 text-muted-foreground" aria-hidden="true" />
+                        )}
+                      </div>
+                      <span className="min-w-0 truncate text-sm font-semibold tracking-[0.01em]">
+                        {cleanName}
+                      </span>
+                    </div>
+                    <span
+                      className="shrink-0 text-sm font-semibold tabular-nums"
+                      data-testid={`budget-amount-${budget.uid}`}
+                    >
+                      {formatCurrency(budgetAmountFor(budget, overrides, year, month), currency)}
+                    </span>
+                  </button>
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Ubah anggaran ${name}`}
+                    data-testid={`budget-edit-${budget.uid}`}
+                    className="rounded-lg text-muted-foreground hover:text-foreground dark:text-[#a1a1aa] dark:hover:bg-[#27272a] dark:hover:text-white"
+                    onClick={() => {
+                      setEditing(budget)
+                      setFormOpen(true)
+                    }}
+                  >
+                    <Pencil aria-hidden="true" className="size-4" />
+                  </Button>
+                </div>
+              )
+            })}
           </div>
         )}
       </div>

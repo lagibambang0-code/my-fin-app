@@ -125,18 +125,18 @@
 /* --- Mode Gelap --- */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.16 0.012 var(--palette-hue));
-  --foreground: oklch(0.96 0.005 var(--palette-hue));
-  --card: oklch(0.205 0.014 var(--palette-hue));
-  --card-foreground: oklch(0.96 0.005 var(--palette-hue));
-  --popover: oklch(0.205 0.014 var(--palette-hue));
-  --popover-foreground: oklch(0.96 0.005 var(--palette-hue));
+  --background: oklch(0.16 0 0);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.96 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.96 0 0);
   --primary: oklch(0.72 var(--palette-chroma) var(--palette-hue));
   --primary-foreground: oklch(0.18 0.03 var(--palette-hue));
-  --secondary: oklch(0.27 0.03 var(--palette-hue));
-  --secondary-foreground: oklch(0.9 0.04 var(--palette-hue));
-  --muted: oklch(0.25 0.014 var(--palette-hue));
-  --muted-foreground: oklch(0.7 0.015 var(--palette-hue));
+  --secondary: oklch(0.26 0 0);
+  --secondary-foreground: oklch(0.92 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.7 0 0);
   --accent: oklch(0.28 0.035 var(--palette-hue));
   --accent-foreground: oklch(0.92 0.04 var(--palette-hue));
   --destructive: oklch(0.68 0.19 22);
@@ -150,7 +150,7 @@
   --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.35), 0 2px 4px -2px oklch(0 0 0 / 0.25);
   --shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.35), 0 4px 6px -4px oklch(0 0 0 / 0.25);
   --shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.35), 0 8px 10px -6px oklch(0 0 0 / 0.25);
-  --glass-bg: oklch(0.205 0.014 var(--palette-hue) / 0.65);
+  --glass-bg: oklch(0.205 0 0 / 0.65);
   --glass-border: oklch(1 0 0 / 0.08);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);

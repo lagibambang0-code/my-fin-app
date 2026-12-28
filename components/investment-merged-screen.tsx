@@ -6,11 +6,11 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Layers,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { formatCurrency, formatPercent3, formatShortDate } from '@/lib/format'
 import {
@@ -42,7 +42,6 @@ export function InvestmentMergedScreen({
   onClose: () => void
 }) {
   const { t } = useTranslation()
-  // Pilihan aset yang ingin digabungkan (default: semua aset terpilih)
   const [selectedUids, setSelectedUids] = useState<Set<string>>(
     () => new Set(investments.map((i) => i.uid)),
   )
@@ -53,7 +52,7 @@ export function InvestmentMergedScreen({
     setSelectedUids((prev) => {
       const next = new Set(prev)
       if (next.has(uid)) {
-        if (next.size > 1) next.delete(uid) // Minimal 1 aset terpilih
+        if (next.size > 1) next.delete(uid)
       } else {
         next.add(uid)
       }
@@ -61,13 +60,11 @@ export function InvestmentMergedScreen({
     })
   }
 
-  // Aset yang aktif
   const activeInvestments = useMemo(
     () => investments.filter((i) => selectedUids.has(i.uid)),
     [investments, selectedUids],
   )
 
-  // Gabungkan seluruh riwayat nilai dari aset terpilih dan urutkan kronologis
   const mergedHistory: MergedRecordItem[] = useMemo(() => {
     const all: MergedRecordItem[] = []
     for (const asset of activeInvestments) {
@@ -98,7 +95,7 @@ export function InvestmentMergedScreen({
       return true
     })
   }, [mergedHistory, selectedMonth, historyFilter])
-  // Hitung Nilai Deposit & Nilai Sekarang Kumulatif Gabungan
+
   const { totalDeposit, totalCurrentValue } = useMemo(() => {
     let dep = 0
     let curr = 0
@@ -119,7 +116,6 @@ export function InvestmentMergedScreen({
     return { totalDeposit: dep, totalCurrentValue: curr }
   }, [activeInvestments, recordsByAsset])
 
-  // PnL Gabungan
   const pnlAmount = totalCurrentValue - totalDeposit
   const pnlPercent = totalDeposit > 0 ? (pnlAmount / totalDeposit) * 100 : 0
 
@@ -127,27 +123,16 @@ export function InvestmentMergedScreen({
 
   return (
     <FullScreenSheet open={open} onClose={onClose} testId="investment-merged-screen">
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-card/95 px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-3 backdrop-blur-md">
-        <div className="flex items-center gap-2 min-w-0">
-          <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-bold tracking-tight" data-testid="merged-screen-title">
-              Gabung Aset (Multi-Asset)
-            </h1>
-            <p className="truncate text-[11px] text-muted-foreground">
-              {activeInvestments.length} dari {investments.length} aset terpilih · Read-only
-            </p>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={`${activeInvestments.length} dari ${investments.length} aset terpilih · Read-only`}
+        title="Gabung Aset (Multi-Asset)"
+        onBack={onClose}
+      />
 
-      <div className="flex flex-1 flex-col overflow-y-auto px-4 py-4 md:px-10">
-        <div className="mx-auto w-full max-w-lg space-y-4">
-          {/* Pilihan Checklist Aset yang Ingin Digabung */}
-          <div className="rounded-2xl border bg-card p-4 shadow-xs">
-            <p className="mb-2 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+      <div className="flex flex-1 flex-col overflow-y-auto px-5 py-6 md:px-10">
+        <div className="mx-auto w-full max-w-lg space-y-5">
+          <div className="rounded-[12px] border border-border/60 bg-card p-4 shadow-sm">
+            <p className="mb-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Pilih Aset untuk Digabungkan
             </p>
             <div className="flex flex-wrap gap-2">
@@ -162,8 +147,8 @@ export function InvestmentMergedScreen({
                     className={cn(
                       'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all',
                       isSelected
-                        ? 'bg-primary text-primary-foreground shadow-xs'
-                        : 'bg-muted text-muted-foreground hover:bg-secondary',
+                        ? 'bg-primary text-primary-foreground shadow-sm'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80',
                     )}
                   >
                     {isSelected && <Check className="size-3.5 stroke-[3]" />}
@@ -174,11 +159,10 @@ export function InvestmentMergedScreen({
             </div>
           </div>
 
-          {/* Kartu Ringkasan Gabungan */}
-          <div className="rounded-2xl border bg-card p-5 text-center shadow-xs">
-            <div className="grid grid-cols-2 gap-3 pb-3 border-b text-left">
+          <div className="rounded-[12px] border border-border/60 bg-card p-5 text-center shadow-sm">
+            <div className="grid grid-cols-2 gap-3 border-b border-border/40 pb-3 text-left">
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   {t.investments.totalDeposit}
                 </p>
                 <p className="mt-0.5 text-base font-bold tabular-nums text-foreground">
@@ -186,7 +170,7 @@ export function InvestmentMergedScreen({
                 </p>
               </div>
               <div>
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <p className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   {t.investments.pnlLabel}
                 </p>
                 <p
@@ -205,14 +189,14 @@ export function InvestmentMergedScreen({
               </div>
             </div>
 
-            <p className="mt-3 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <p className="mt-3 text-xs font-medium tracking-wider text-muted-foreground uppercase">
               Total Nilai Sekarang
             </p>
             <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums text-foreground">
               {formatCurrency(totalCurrentValue, currency)}
             </p>
 
-            <div className="mt-3 flex items-center justify-center border-t pt-3">
+            <div className="mt-3 flex items-center justify-center border-t border-border/40 pt-3">
               <span
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums',
@@ -236,7 +220,6 @@ export function InvestmentMergedScreen({
             </div>
           </div>
 
-          {/* Grafik Gabungan */}
           {mergedHistory.length >= 2 && (
             <div>
               <h2 className="mb-2 px-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
@@ -246,14 +229,15 @@ export function InvestmentMergedScreen({
             </div>
           )}
 
-          {/* Riwayat Gabungan dengan Asal Aset (Source Asset) */}
           <div>
             <div className="mb-2 flex items-center justify-between px-1">
               <h2 className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                 Riwayat Gabungan
               </h2>
-              {/* Segmented Filter: All, Deposit, PnL */}
-              <div className="flex items-center rounded-lg border bg-muted/40 p-0.5 text-xs font-semibold" data-testid="merged-history-filter">
+              <div
+                className="flex items-center rounded-[10px] border border-border/60 bg-muted/60 p-0.5 text-xs font-semibold"
+                data-testid="merged-history-filter"
+              >
                 {(['all', 'deposit', 'pnl'] as const).map((tab) => (
                   <button
                     key={tab}
@@ -261,9 +245,9 @@ export function InvestmentMergedScreen({
                     data-testid={`merged-filter-${tab}`}
                     onClick={() => setHistoryFilter(tab)}
                     className={cn(
-                      'px-2 py-0.5 rounded-md transition-all',
+                      'rounded-[8px] px-2 py-0.5 transition-all',
                       historyFilter === tab
-                        ? 'bg-background text-foreground shadow-xs'
+                        ? 'bg-card text-foreground shadow-sm'
                         : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
@@ -273,9 +257,11 @@ export function InvestmentMergedScreen({
               </div>
             </div>
 
-            {/* Navigator Bulan & Ringkasan PnL Bulanan */}
             <div className="mb-3 space-y-2">
-              <div className="flex items-center justify-between rounded-xl border bg-card px-2 py-1.5" data-testid="merged-month-navigator">
+              <div
+                className="flex items-center justify-between rounded-[12px] border border-border/60 bg-card px-2 py-1.5 shadow-sm"
+                data-testid="merged-month-navigator"
+              >
                 <Button
                   type="button"
                   variant="ghost"
@@ -310,8 +296,8 @@ export function InvestmentMergedScreen({
               </div>
 
               <div className="grid grid-cols-2 gap-2" data-testid="merged-monthly-summary">
-                <div className="rounded-xl border bg-card p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="rounded-[12px] border border-border/60 bg-card p-3 shadow-sm">
+                  <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
                     PnL Bulan Ini
                   </p>
                   <p
@@ -329,8 +315,8 @@ export function InvestmentMergedScreen({
                     {formatCurrency(monthlyStats.monthlyPnl, currency)}
                   </p>
                 </div>
-                <div className="rounded-xl border bg-card p-3">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="rounded-[12px] border border-border/60 bg-card p-3 shadow-sm">
+                  <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
                     Rata-rata PnL ({monthlyStats.pnlCount} entri)
                   </p>
                   <p
@@ -352,12 +338,12 @@ export function InvestmentMergedScreen({
             </div>
 
             {filteredMergedHistory.length === 0 ? (
-              <div className="rounded-2xl border bg-card p-8 text-center">
+              <div className="rounded-[12px] border border-border/60 bg-card p-8 text-center shadow-sm">
                 <Calendar className="mx-auto mb-2 size-8 text-muted-foreground/50" />
                 <p className="text-sm font-semibold">Belum Ada Riwayat Nilai</p>
               </div>
             ) : (
-              <div className="overflow-hidden rounded-2xl border bg-card divide-y">
+              <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
                 {[...filteredMergedHistory].reverse().map((rec) => {
                   const isDeposit = rec.type === 'deposit'
                   return (
@@ -367,19 +353,18 @@ export function InvestmentMergedScreen({
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm tabular-nums">
+                          <span className="text-sm font-semibold tabular-nums">
                             {formatShortDate(rec.date)}
                           </span>
-                          <span className="text-xs text-muted-foreground tabular-nums">
+                          <span className="text-xs tabular-nums text-muted-foreground">
                             {rec.time}
                           </span>
-                          {/* Label Asal Aset (Source Asset) */}
-                          <span className="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-[10px] font-semibold text-secondary-foreground">
+                          <span className="inline-flex items-center rounded-[6px] bg-muted px-2 py-0.5 text-[10px] font-semibold text-foreground">
                             {rec.assetName}
                           </span>
                           <span
                             className={cn(
-                              'inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-semibold',
+                              'inline-flex items-center rounded-[6px] px-1.5 py-0.5 text-[10px] font-semibold',
                               isDeposit
                                 ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
                                 : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
@@ -389,14 +374,14 @@ export function InvestmentMergedScreen({
                           </span>
                         </div>
                         {rec.note && (
-                          <p className="mt-0.5 text-xs text-muted-foreground truncate">
+                          <p className="mt-0.5 truncate text-xs text-muted-foreground">
                             {rec.note}
                           </p>
                         )}
                       </div>
 
-                      <div className="text-right shrink-0">
-                        <span className={cn('block font-bold text-sm tabular-nums', isDeposit ? 'text-foreground' : 'text-emerald-500')}>
+                      <div className="shrink-0 text-right">
+                        <span className={cn('block text-sm font-bold tabular-nums', isDeposit ? 'text-foreground' : 'text-emerald-500')}>
                           {formatCurrency(rec.amount, currency)}
                         </span>
                       </div>

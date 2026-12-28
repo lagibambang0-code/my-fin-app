@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslation } from '@/components/language-provider'
 import {
-  ChevronLeft,
   Ellipsis,
   FileDown,
   FileSpreadsheet,
@@ -16,6 +15,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { Overlay } from '@/components/ui/overlay'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { TabPage } from '@/components/tab-page'
@@ -448,29 +448,17 @@ export function BackupScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="backup-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.settings.backup}</h1>
-          </div>
-        </div>
-      </header>
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.settings.backup}
+        onBack={() => router.back()}
+        backLabel="Kembali"
+        backTestId="backup-back"
+      />
 
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6 md:px-10 md:pb-8">
-        <div className="rounded-xl border border-dashed px-3 py-3 text-xs text-pretty text-muted-foreground">
-          <div className="flex items-start gap-2">
+      <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-6 md:px-10">
+        <div className="rounded-[12px] border border-dashed border-border/60 bg-card/60 px-3.5 py-3 text-xs text-pretty text-muted-foreground">
+          <div className="flex items-start gap-2.5">
             <HelpCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
             <p>
               {t.backup.helpText}
@@ -480,12 +468,12 @@ export function BackupScreen() {
 
         {storageInfo && (
           <div
-            className="rounded-2xl border bg-card p-4 shadow-xs"
+            className="rounded-[12px] border border-border/60 bg-card p-4 shadow-sm"
             data-testid="backup-storage-card"
           >
             <div className="flex items-center justify-between gap-2 pb-2.5">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-[12px] bg-primary/10 text-primary">
                   <HardDrive className="size-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -536,7 +524,7 @@ export function BackupScreen() {
         )}
 
         {lastBackupInfo ? (
-          <div className="rounded-xl border bg-muted/50 px-4 py-3">
+          <div className="rounded-[12px] border border-border/60 bg-card px-4 py-3 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium">{t.backup.lastBackup}</p>
@@ -554,19 +542,19 @@ export function BackupScreen() {
         )}
 
         {exportError && (
-          <p role="alert" data-testid="backup-error" className="rounded-xl border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+          <p role="alert" data-testid="backup-error" className="rounded-[12px] border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
             {exportError}
           </p>
         )}
 
         <div className="flex flex-col gap-3 pt-2">
-          <Button className="h-12 gap-2 text-base" data-testid="backup-export" onClick={backupJson ? downloadJson : () => setIsOptionsOpen(true)}>
+          <Button className="h-12 gap-2 rounded-[12px] text-base font-bold shadow-sm transition-all active:scale-95" data-testid="backup-export" onClick={backupJson ? downloadJson : () => setIsOptionsOpen(true)}>
             <FileDown className="size-5" />
             {t.backup.backupJson}
           </Button>
           <div className="relative">
             <input type="file" accept=".json,application/json" onChange={handleImport} className="absolute inset-0 cursor-pointer opacity-0" id="import-file" data-testid="backup-import-input" />
-            <label htmlFor="import-file" className={cn('flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-background text-sm font-medium transition-colors hover:bg-muted')} data-testid="backup-import">
+            <label htmlFor="import-file" className={cn('flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-[12px] border border-border/60 bg-card text-sm font-medium shadow-sm transition-colors hover:bg-muted')} data-testid="backup-import">
               <FileUp className="size-5" />
               {t.backup.restoreJson}
             </label>
@@ -574,7 +562,7 @@ export function BackupScreen() {
 
           <Button
             variant="outline"
-            className="h-12 w-full gap-2 text-sm font-medium"
+            className="h-12 w-full gap-2 rounded-[12px] border-border/60 bg-card text-sm font-medium shadow-sm"
             data-testid="backup-export-excel"
             onClick={() => setIsExcelOpen(true)}
           >
@@ -584,11 +572,11 @@ export function BackupScreen() {
         </div>
 
         {/* Seksi Mulai ulang (T-45 / PRD-P-39) */}
-        <div className="flex flex-col gap-2 pt-4">
+        <div className="flex flex-col gap-2 pt-2">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground px-1">
             {t.backup.restartSection}
           </h3>
-          <div className="rounded-2xl border bg-card divide-y">
+          <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
             <button
               type="button"
               data-testid="backup-reset-transactions"
@@ -623,6 +611,7 @@ export function BackupScreen() {
 
       <ConfirmDialog
         open={confirmReset !== null}
+        variant="stitch"
         title={t.common.confirm}
         description={
           confirmReset === 'transactions'

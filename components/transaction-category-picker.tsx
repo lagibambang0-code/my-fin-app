@@ -162,7 +162,7 @@ export function CategoryPickerView({
                     onSelect(parent, null)
                   }}
                   className={cn(
-                    'flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-3 text-left transition-colors',
+                    'flex min-h-[44px] items-center justify-between rounded-[12px] border px-3.5 py-3 text-left transition-colors',
                     'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                     isSelected
                       ? 'border-primary bg-primary/10 text-primary font-semibold'
@@ -179,7 +179,7 @@ export function CategoryPickerView({
           /* Layout 2 Kolom dengan scroll independen kiri & kanan */
           <div className="grid grid-cols-2 gap-2 flex-1 min-h-0 h-full">
             {/* Kolom Kiri: Kategori Utama */}
-            <div className="flex flex-col h-full min-h-0 overflow-y-auto overscroll-contain rounded-xl border bg-card divide-y">
+            <div className="flex flex-col h-full min-h-0 overflow-y-auto overscroll-contain rounded-[12px] border bg-card divide-y">
               {mains.map((parent) => {
                 const isParentActive = selectedMain?.uid === parent.uid
                 const isDirectlySelected = selectedUid === parent.uid
@@ -206,7 +206,7 @@ export function CategoryPickerView({
             </div>
 
             {/* Kolom Kanan: Opsi (Semua) & Sub-kategori */}
-            <div className="flex flex-col h-full min-h-0 overflow-y-auto overscroll-contain rounded-xl border bg-card divide-y">
+            <div className="flex flex-col h-full min-h-0 overflow-y-auto overscroll-contain rounded-[12px] border bg-card divide-y">
               {selectedMain ? (
                 <>
                   {/* Opsi Kategori Utama Sendiri: [Nama Kategori] (Semua) */}
@@ -275,7 +275,7 @@ export function CategoryPickerView({
 /**
  * Pemilih kategori pada modal sheet tersendiri (kompatibilitas).
  */
-export function CategoryPicker({
+export function TransactionCategoryPicker({
   open,
   type,
   selectedUid,
@@ -285,7 +285,8 @@ export function CategoryPicker({
   if (!open) return null
   return (
     <Overlay open={open} onClose={onClose} align="bottom" testId="category-picker-modal" label="Kategori">
-      <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-b-0 border-border/80 bg-card pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-lg md:rounded-2xl md:border md:pb-0">
+      <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out md:max-w-lg md:rounded-[12px] md:border md:pt-0 md:pb-0">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/35 md:hidden" aria-hidden="true" />
         <CategoryPickerView
           type={type}
           selectedUid={selectedUid}

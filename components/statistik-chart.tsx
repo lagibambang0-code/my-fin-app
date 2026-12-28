@@ -52,7 +52,7 @@ export function CategoryBarChart({
     <section
       data-testid={testId}
       aria-label="Grafik kategori"
-      className="rounded-2xl border bg-card p-4 transition-all"
+      className="rounded-[12px] border bg-card p-4 transition-all"
     >
       <div className="flex items-center justify-between pb-3 border-b">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -153,7 +153,7 @@ export function MonthlyBarChart({
     <section
       data-testid={testId}
       aria-label="Grafik garis tren kategori"
-      className="rounded-2xl border bg-card p-4 transition-all"
+      className="rounded-[12px] border bg-card p-4 transition-all"
     >
       <div className="flex items-center justify-between pb-3 border-b mb-3">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -321,7 +321,7 @@ export function StatistikLineChart({
     <section
       data-testid={testId}
       aria-label="Grafik garis transaksi"
-      className="rounded-2xl border bg-card p-4 transition-all"
+      className="rounded-[12px] border bg-card p-4 transition-all"
     >
       <div className="flex items-center justify-between pb-3 border-b mb-3">
         <div className="flex items-center gap-2">

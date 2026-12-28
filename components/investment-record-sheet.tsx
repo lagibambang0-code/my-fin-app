@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Calendar, Check, ChevronLeft, ChevronRight, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
+import { Calendar, Check, ChevronRight, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { DatePickerSheet } from '@/components/ui/date-picker-sheet'
@@ -42,7 +43,7 @@ type InvestmentRecordSheetProps = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  'h-12 w-full rounded-[12px] border border-input bg-background px-3.5 text-sm text-foreground placeholder:text-muted-foreground/60 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25'
 
 export function InvestmentRecordSheet({
   open,
@@ -181,30 +182,30 @@ export function InvestmentRecordSheet({
 
   return (
     <FullScreenSheet open={open} onClose={onClose} testId="investment-record-sheet" variant="drawer">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-card/95 px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] md:pt-3 backdrop-blur-md">
-        <Button variant="ghost" size="icon-sm" aria-label="Tutup" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight">
-          {record ? t.investments.editRecord : t.investments.recordValue}
-        </h1>
-        {record?.uid && onDeleted && (
-          <Button
-            variant="destructive"
-            size="icon-sm"
-            aria-label="Hapus catatan"
-            data-testid="investment-record-delete"
-            onClick={() => setConfirmDelete(true)}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        )}
-      </header>
+      <PageHeader
+        title={record ? t.investments.editRecord : t.investments.recordValue}
+        onBack={onClose}
+        backLabel="Tutup"
+        rightAction={
+          record?.uid && onDeleted ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive active:scale-95"
+              aria-label="Hapus catatan"
+              data-testid="investment-record-delete"
+              onClick={() => setConfirmDelete(true)}
+            >
+              <Trash2 className="size-5" />
+            </Button>
+          ) : undefined
+        }
+      />
 
-      <form onSubmit={handleSave} className="flex flex-1 flex-col overflow-y-auto px-4 py-4 md:px-10">
+      <form onSubmit={handleSave} className="flex flex-1 flex-col overflow-y-auto px-5 py-6 md:px-10">
         <div className="mx-auto w-full max-w-lg space-y-4">
           {/* Tanggal & Waktu (Parity dengan Form Transaksi) */}
-          <div className="overflow-hidden rounded-2xl border bg-card">
+          <div className="overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
             <div className="flex min-h-12 items-center justify-between gap-2 px-3.5 py-2">
               <span className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground">
                 <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-secondary/60 text-secondary-foreground">
@@ -257,7 +258,7 @@ export function InvestmentRecordSheet({
           />
 
           {/* Mode Toggle: Deposit vs PnL */}
-          <div className="flex rounded-xl border bg-muted/40 p-1 text-xs font-semibold">
+          <div className="flex rounded-[12px] border border-border/60 bg-muted/40 p-1 text-xs font-semibold">
             <button
               type="button"
               data-testid="inv-mode-deposit"
@@ -293,7 +294,7 @@ export function InvestmentRecordSheet({
                 Nominal Deposit
               </label>
               <div className="flex items-center gap-2">
-                <span className="flex h-11 shrink-0 items-center justify-center rounded-xl border bg-muted/40 px-3 text-sm font-semibold tabular-nums text-muted-foreground">
+                <span className="flex h-11 shrink-0 items-center justify-center rounded-[12px] border bg-muted/40 px-3 text-sm font-semibold tabular-nums text-muted-foreground">
                   {currency?.SYMBOL ?? 'Rp'}
                 </span>
                 <input
@@ -326,7 +327,7 @@ export function InvestmentRecordSheet({
                 Nominal PnL Terakhir (+/-)
               </label>
               <div className="flex items-center gap-2">
-                <span className="flex h-11 shrink-0 items-center justify-center rounded-xl border bg-muted/40 px-3 text-sm font-semibold tabular-nums text-muted-foreground">
+                <span className="flex h-11 shrink-0 items-center justify-center rounded-[12px] border bg-muted/40 px-3 text-sm font-semibold tabular-nums text-muted-foreground">
                   {currency?.SYMBOL ?? 'Rp'}
                 </span>
                 <input
@@ -366,7 +367,7 @@ export function InvestmentRecordSheet({
           )}
           {/* Pratinjau Selisih Otomatis */}
           {hasValidAmount && previousAmount != null && previousAmount > 0 && (
-            <div className="rounded-xl border bg-card p-3 text-xs">
+            <div className="rounded-[12px] border bg-card p-3 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Perubahan dari nilai sebelumnya:</span>
                 <span
@@ -408,7 +409,7 @@ export function InvestmentRecordSheet({
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
+            <p role="alert" className="rounded-[12px] border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
               {error}
             </p>
           )}
@@ -429,6 +430,7 @@ export function InvestmentRecordSheet({
 
       <ConfirmDialog
         open={confirmDelete}
+        variant="stitch"
         title={t.investments.deleteRecordTitle}
         description={t.investments.deleteRecordDesc}
         confirmLabel={t.common.yes}

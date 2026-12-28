@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { Check, ChevronLeft, Pencil, Trash2 } from 'lucide-react'
+import { Check, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { cn } from '@/lib/utils'
 import type { Transaction } from '@/lib/db'
@@ -57,28 +58,29 @@ export function BookmarkScreen({
 
   return (
     <FullScreenSheet open={open} testId="bookmark-screen">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/85 px-3 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
-        <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">Bookmark</h1>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label={editing ? 'Selesai mengubah' : 'Ubah bookmark'}
-          aria-pressed={editing}
-          data-testid="bookmark-edit-button"
-          onClick={() => {
-            setEditing((value) => !value)
-            setSelected(new Set())
-          }}
-        >
-          {editing ? <Check className="size-5" /> : <Pencil className="size-4.5" />}
-        </Button>
-      </header>
+      <PageHeader
+        title="Bookmark"
+        onBack={onClose}
+        rightAction={
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-10 rounded-full hover:bg-muted active:scale-95"
+            aria-label={editing ? 'Selesai mengubah' : 'Ubah bookmark'}
+            aria-pressed={editing}
+            data-testid="bookmark-edit-button"
+            onClick={() => {
+              setEditing((value) => !value)
+              setSelected(new Set())
+            }}
+          >
+            {editing ? <Check className="size-5" /> : <Pencil className="size-4.5" />}
+          </Button>
+        }
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg space-y-3 px-4 py-4">
+        <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-6 md:px-10">
           <p className="text-xs text-muted-foreground">
             Pilih rincian transaksi anda, lalu di bagian bawah halaman terdapat tombol Hapus,
             Salin, Bookmark. Klik tombol Bookmark dan otomatis transaksi anda terdaftar di
@@ -88,7 +90,7 @@ export function BookmarkScreen({
           {transactions.length === 0 ? (
             <TransactionsEmpty hint="Tandai transaksi sebagai Bookmark lewat form edit transaksi." />
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card">
+            <div className="overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
               {transactions.map((tx) => (
                 <TransactionRow
                   key={tx.uid}
@@ -104,12 +106,12 @@ export function BookmarkScreen({
                         aria-pressed={selected.has(tx.uid)}
                         aria-label={`Pilih transaksi ${tx.ZDATE}`}
                         onClick={() => toggle(tx.uid)}
-                        className="flex items-center border-t px-3 first:border-t-0"
+                        className="flex items-center border-t border-border/40 px-3 first:border-t-0"
                       >
                         <span
                           aria-hidden="true"
                           className={cn(
-                            'flex size-5 items-center justify-center rounded-md border transition-colors',
+                            'flex size-5 items-center justify-center rounded-[6px] border transition-colors',
                             selected.has(tx.uid)
                               ? 'border-primary bg-primary text-primary-foreground'
                               : 'border-muted-foreground/40',
@@ -128,7 +130,7 @@ export function BookmarkScreen({
       </div>
 
       {editing && (
-        <div className="border-t bg-card/80 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-xl">
+        <div className="border-t border-border/60 bg-card/95 px-5 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md md:px-10">
           <div className="mx-auto flex w-full max-w-lg items-center justify-between gap-3">
             <span className="text-sm text-muted-foreground" data-testid="bookmark-selected-count">
               {selected.size} dipilih
@@ -136,7 +138,7 @@ export function BookmarkScreen({
             <Button
               type="button"
               variant="destructive"
-              className="h-10"
+              className="h-10 rounded-[12px] px-4 font-bold"
               data-testid="bookmark-remove-button"
               disabled={selected.size === 0}
               onClick={removeSelected}

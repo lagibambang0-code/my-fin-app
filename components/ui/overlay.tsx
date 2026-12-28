@@ -45,7 +45,7 @@ export function Overlay({
     <div
       data-testid={testId}
       className={cn(
-        'fixed inset-0 z-[70] flex bg-black/40 backdrop-blur-[2px] transition-all animate-in fade-in duration-150',
+        'fixed inset-0 z-[85] flex bg-black/40 backdrop-blur-[2px] transition-all animate-in fade-in duration-150',
         align === 'center' && 'items-center justify-center p-4',
         align === 'bottom' && 'items-end justify-center p-0 md:p-4 md:pb-[max(1rem,env(safe-area-inset-bottom))]',
         align === 'top' && 'items-start justify-center pt-[max(1rem,env(safe-area-inset-top))] p-4',

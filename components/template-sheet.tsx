@@ -1,7 +1,7 @@
 'use client'
 
-import { ArrowLeftRight, ChevronLeft, LayoutTemplate, Trash2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { ArrowLeftRight, LayoutTemplate, Trash2 } from 'lucide-react'
+import { PageHeader } from '@/components/ui/page-header'
 import { FullScreenSheet } from '@/components/ui/overlay'
 import { useTranslation } from '@/components/language-provider'
 import { cn } from '@/lib/utils'
@@ -31,25 +31,22 @@ export function TemplateSheet({
 
   return (
     <FullScreenSheet open={open} testId="template-sheet">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/85 px-3 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
-        <Button variant="ghost" size="icon-sm" aria-label={t.common.back} onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-bold tracking-tight">
-          {t.transaction.template.title}
-        </h1>
-      </header>
+      <PageHeader
+        title={t.transaction.template.title}
+        onBack={onClose}
+        backLabel={t.common.back}
+      />
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-lg space-y-3 px-4 py-4">
+        <div className="mx-auto w-full max-w-lg space-y-4 px-5 py-6 md:px-10">
           <p className="text-xs text-muted-foreground">
             {t.transaction.template.description}{' '}
             <strong className="text-foreground">{t.transaction.template.makeTemplate}</strong>.
           </p>
 
           {templates.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center">
-              <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-secondary/50 text-primary">
+            <div className="flex flex-col items-center justify-center rounded-[12px] border border-dashed border-border/60 bg-card/60 px-6 py-12 text-center">
+              <span className="mb-3 flex size-14 items-center justify-center rounded-full bg-muted text-primary">
                 <LayoutTemplate aria-hidden="true" className="size-6" />
               </span>
               <h2 className="text-sm font-semibold">{t.transaction.template.emptyTitle}</h2>
@@ -58,7 +55,7 @@ export function TemplateSheet({
               </p>
             </div>
           ) : (
-            <div className="overflow-hidden rounded-xl border bg-card divide-y">
+            <div className="divide-y divide-border/40 overflow-hidden rounded-[12px] border border-border/60 bg-card shadow-sm">
               {templates.map((tpl) => {
                 const isTransfer = tpl.type === 'transfer'
                 const isIncome = tpl.type === 'income'

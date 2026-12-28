@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BarChart3, ChevronLeft, Pencil, Plus } from 'lucide-react'
+import { BarChart3, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { PageHeader } from '@/components/ui/page-header'
 import { TransactionForm } from '@/components/transaction-form'
 import { softDeleteTransaction, sortTransactionsDesc } from '@/lib/db'
 import { FullScreenSheet } from '@/components/ui/overlay'
@@ -37,12 +38,6 @@ type AssetDetailProps = {
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 type Mode = 'daily' | 'monthly' | 'yearly'
-
-const MODES: { id: Mode; label: string }[] = [
-  { id: 'daily', label: 'Harian' },
-  { id: 'monthly', label: 'Bulanan' },
-  { id: 'yearly', label: 'Setiap tahun' },
-]
 
 /** Signed effect of one transaction on one asset (mirrors getAssetBalanceDeltas). */
 function assetDelta(tx: Transaction, assetUid: string): number {
@@ -195,33 +190,35 @@ export function AssetDetail({ open, asset, onClose, onEdit }: AssetDetailProps) 
 
   return (
     <FullScreenSheet open={open} testId="asset-detail">
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b bg-background/80 px-4 py-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-xl">
-        <Button variant="ghost" size="icon-sm" aria-label="Kembali" onClick={onClose}>
-          <ChevronLeft className="size-5" />
-        </Button>
-        <h1 className="min-w-0 flex-1 truncate text-base font-bold tracking-tight sm:text-lg">
-          {asset.NIC_NAME}
-        </h1>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Statistik aset"
-          aria-pressed={view === 'chart'}
-          data-testid="asset-detail-stats"
-          onClick={() => setView((current) => (current === 'chart' ? 'list' : 'chart'))}
-        >
-          <BarChart3 className="size-4.5" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Ubah aset"
-          data-testid="asset-detail-edit-button"
-          onClick={() => onEdit(asset)}
-        >
-          <Pencil className="size-4.5" />
-        </Button>
-      </header>
+      <PageHeader
+        title={asset.NIC_NAME}
+        onBack={onClose}
+        rightAction={
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full hover:bg-muted active:scale-95"
+              aria-label="Statistik aset"
+              aria-pressed={view === 'chart'}
+              data-testid="asset-detail-stats"
+              onClick={() => setView((current) => (current === 'chart' ? 'list' : 'chart'))}
+            >
+              <BarChart3 className="size-4.5" />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full hover:bg-muted active:scale-95"
+              aria-label="Ubah aset"
+              data-testid="asset-detail-edit-button"
+              onClick={() => onEdit(asset)}
+            >
+              <Pencil className="size-4.5" />
+            </Button>
+          </div>
+        }
+      />
 
       <div
         className="min-h-0 flex-1 overflow-y-auto touch-pan-y"
@@ -231,7 +228,7 @@ export function AssetDetail({ open, asset, onClose, onEdit }: AssetDetailProps) 
           swipeStart.current = null
         }}
       >
-        <div className="mx-auto w-full max-w-lg px-4 py-4">
+        <div className="mx-auto w-full max-w-lg px-5 py-6 md:px-10">
           <div className="flex items-center justify-center">
             <MonthNavigator value={period} today={today} onChange={setPeriod} />
           </div>
@@ -239,7 +236,7 @@ export function AssetDetail({ open, asset, onClose, onEdit }: AssetDetailProps) 
           <div
             role="tablist"
             aria-label="Mode periode"
-            className="mt-4 grid grid-cols-3 gap-1 rounded-xl border bg-secondary/40 p-1"
+            className="mt-4 grid grid-cols-3 gap-1 rounded-[12px] border border-border/60 bg-muted/60 p-1"
           >
             {[
               { id: 'daily' as const, label: t.asset.daily },
@@ -254,10 +251,10 @@ export function AssetDetail({ open, asset, onClose, onEdit }: AssetDetailProps) 
                 data-testid={`detail-mode-${m.id}`}
                 onClick={() => setMode(m.id)}
                 className={cn(
-                  'rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3 sm:py-2 sm:text-sm',
+                  'rounded-[10px] px-2.5 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25 sm:px-3 sm:py-2 sm:text-sm',
                   mode === m.id
                     ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:bg-secondary',
+                    : 'text-muted-foreground hover:bg-muted',
                 )}
               >
                 {m.label}
@@ -289,34 +286,35 @@ export function AssetDetail({ open, asset, onClose, onEdit }: AssetDetailProps) 
             </div>
           ) : (
             <>
-          <h2 className="mt-6 mb-2 text-xs font-semibold sm:text-sm">{t.transaction.title}</h2>
-          {periodRows.length === 0 ? (
-            <TransactionsEmpty hint={t.stats.noData} />
-          ) : (
-          <DailyTransactionList
-            transactions={periodRows}
-            lookups={lookups}
-            onOpen={(tx) => {
-              setEditingTx(tx)
-              setInitialDate(null)
-              setFormKey((k) => k + 1)
-              setFormOpen(true)
-            }}
-            onAddDate={(dateIso) => {
-              setEditingTx(null)
-              setInitialDate(dateIso)
-              setFormKey((k) => k + 1)
-              setFormOpen(true)
-            }}
-            scopeAssetUid={asset.uid}
-          />
-        )}
+              <h2 className="mt-6 mb-2 text-xs font-semibold sm:text-sm">{t.transaction.title}</h2>
+              {periodRows.length === 0 ? (
+                <TransactionsEmpty hint={t.stats.noData} />
+              ) : (
+                <DailyTransactionList
+                  transactions={periodRows}
+                  lookups={lookups}
+                  onOpen={(tx) => {
+                    setEditingTx(tx)
+                    setInitialDate(null)
+                    setFormKey((k) => k + 1)
+                    setFormOpen(true)
+                  }}
+                  onAddDate={(dateIso) => {
+                    setEditingTx(null)
+                    setInitialDate(dateIso)
+                    setFormKey((k) => k + 1)
+                    setFormOpen(true)
+                  }}
+                  scopeAssetUid={asset.uid}
+                />
+              )}
             </>
           )}
         </div>
       </div>
+
       {/* FAB: Catat transaksi untuk aset ini */}
-      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 mx-auto w-full max-w-lg px-4">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-30 mx-auto w-full max-w-lg px-5 md:px-10">
         <div className="flex justify-end">
           <Button
             type="button"
@@ -392,11 +390,11 @@ function Stat({ label, value, testId }: { label: string; value: string; testId?:
   const isVeryLong = value.length > 14
 
   return (
-    <div className="rounded-xl border bg-card p-2.5 sm:p-3 min-w-0">
-      <dt className="truncate text-[10px] sm:text-xs text-muted-foreground">{label}</dt>
+    <div className="min-w-0 rounded-[12px] border border-border/60 bg-card p-3 shadow-sm">
+      <dt className="truncate text-[10px] text-muted-foreground sm:text-xs">{label}</dt>
       <dd
         className={cn(
-          'mt-0.5 truncate font-semibold tabular-nums tracking-tight',
+          'mt-0.5 truncate font-semibold tracking-tight tabular-nums',
           isVeryLong
             ? 'text-[10px] sm:text-xs md:text-sm'
             : isLong

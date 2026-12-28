@@ -35,19 +35,16 @@ export function InvestmentChart({
   const [rangeFilter, setRangeFilter] = useState<ChartTimeRange>('7D')
   const [activePoint, setActivePoint] = useState<InvestmentChartPoint | null>(null)
 
-  // Urutkan kronologis terlama ke terbaru
   const sortedRecords = useMemo(() => {
     return [...records].sort((a, b) =>
       a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date),
     )
   }, [records])
 
-  // Periksa apakah sudah ada entri PnL (bukan entri deposit)
   const hasPnl = useMemo(() => {
     return sortedRecords.some((r) => r.type === 'pnl')
   }, [sortedRecords])
 
-  // Filter records berdasarkan rentang waktu: 7D (default), 30H, atau ALL
   const filteredRecords = useMemo(() => {
     if (rangeFilter === 'ALL' || sortedRecords.length <= 1) return sortedRecords
 
@@ -60,19 +57,17 @@ export function InvestmentChart({
     return matched.length >= 2 ? matched : sortedRecords.slice(-Math.min(sortedRecords.length, 5))
   }, [sortedRecords, rangeFilter])
 
-  // Jika belum ada entry PnL sama sekali, grafik belum aktif (sesuai arahan: tgl 1 deposit 10.000 belum ada grafik)
   if (!hasPnl || records.length < 2) {
     return (
       <div
         data-testid={testId}
-        className="flex h-32 items-center justify-center rounded-2xl border bg-card p-4 text-center text-xs text-muted-foreground"
+        className="flex h-32 items-center justify-center rounded-[12px] border border-border/60 bg-card p-4 text-center text-xs text-muted-foreground shadow-sm"
       >
         <span>Grafik pergerakan akan aktif setelah Anda mencatat entri PnL pertama.</span>
       </div>
     )
   }
 
-  // Bentuk titik-titik grafik berbasis modal dan nilai portofolio
   const points: InvestmentChartPoint[] = []
   let runningCapital = 0
   let runningPnl = 0
@@ -105,14 +100,13 @@ export function InvestmentChart({
   const lastVal = points[points.length - 1]?.value ?? 0
   const lastPnl = points[points.length - 1]?.pnl ?? 0
   const isUp = lastPnl >= 0
-  const chartColor = isUp ? '#10b981' : '#f43f5e' // emerald-500 : rose-500
+  const chartColor = isUp ? '#10b981' : '#f43f5e'
 
   const allVals = points.map((p) => p.value)
   const min = Math.min(...allVals)
   const max = Math.max(...allVals)
   const range = max - min || 1
 
-  // Dimensi SVG
   const svgWidth = 500
   const padX = 24
   const padY = 24
@@ -139,15 +133,14 @@ export function InvestmentChart({
     <section
       data-testid={testId}
       aria-label="Grafik pergerakan investasi"
-      className="rounded-2xl border bg-card p-4 shadow-xs transition-all"
+      className="rounded-[12px] border border-border/60 bg-card p-4 shadow-sm transition-all"
     >
-      {/* Header Info Perubahan & Tombol Filter Rentang Waktu */}
-      <div className="flex flex-col gap-2 pb-3 border-b mb-3">
+      <div className="mb-3 flex flex-col gap-2 border-b border-border/40 pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span
               className={cn(
-                'flex size-7 items-center justify-center rounded-lg',
+                'flex size-8 items-center justify-center rounded-[10px]',
                 isUp ? 'bg-emerald-500/10 text-emerald-500' : 'bg-rose-500/10 text-rose-500',
               )}
             >
@@ -178,8 +171,10 @@ export function InvestmentChart({
             </div>
           </div>
 
-          {/* Tombol Filter Rentang Waktu: 7D (default), 30H, ALL */}
-          <div className="flex items-center rounded-lg border bg-muted/40 p-0.5 text-xs font-semibold" data-testid="chart-range-filter">
+          <div
+            className="flex items-center rounded-[10px] border border-border/60 bg-muted/60 p-0.5 text-xs font-semibold"
+            data-testid="chart-range-filter"
+          >
             {(['7D', '30H', 'ALL'] as const).map((r) => (
               <button
                 key={r}
@@ -190,9 +185,9 @@ export function InvestmentChart({
                   setActivePoint(null)
                 }}
                 className={cn(
-                  'px-2 py-0.5 rounded-md transition-all',
+                  'rounded-[8px] px-2 py-0.5 transition-all',
                   rangeFilter === r
-                    ? 'bg-background text-foreground shadow-xs'
+                    ? 'bg-card text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -205,7 +200,7 @@ export function InvestmentChart({
         {displayedPoint && (
           <div className="flex items-center justify-between text-xs">
             <span className="text-muted-foreground">
-              Modal: <strong className="text-foreground tabular-nums">{formatCurrency(displayedPoint.capital, currency)}</strong>
+              Modal: <strong className="tabular-nums text-foreground">{formatCurrency(displayedPoint.capital, currency)}</strong>
             </span>
             <span className="text-muted-foreground">
               PnL:{' '}
@@ -229,7 +224,6 @@ export function InvestmentChart({
         )}
       </div>
 
-      {/* SVG Canvas */}
       <div className="relative w-full overflow-hidden" style={{ height }}>
         <svg
           viewBox={`0 0 ${svgWidth} ${height}`}
@@ -243,10 +237,8 @@ export function InvestmentChart({
             </linearGradient>
           </defs>
 
-          {/* Area Gradien */}
           {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} />}
 
-          {/* Garis Tren Utama */}
           {linePath && (
             <path
               d={linePath}
@@ -258,7 +250,6 @@ export function InvestmentChart({
             />
           )}
 
-          {/* Titik-Titik Data */}
           {coords.map((c) => {
             const isActive = activePoint?.key === c.key
             return (
@@ -279,7 +270,6 @@ export function InvestmentChart({
           })}
         </svg>
 
-        {/* Lapisan Interaktif Hover / Sentuh */}
         <div className="absolute inset-0 flex items-stretch">
           {coords.map((point) => (
             <div
@@ -296,8 +286,7 @@ export function InvestmentChart({
         </div>
       </div>
 
-      {/* Label Bawah (Awal & Akhir) */}
-      <div className="mt-2 flex justify-between border-t pt-2 text-[10px] text-muted-foreground tabular-nums">
+      <div className="mt-2 flex justify-between border-t border-border/40 pt-2 text-[10px] tabular-nums text-muted-foreground">
         <span>{points[0].date} ({formatCurrency(firstVal, currency)})</span>
         <span>{points[points.length - 1].date} ({formatCurrency(lastVal, currency)})</span>
       </div>

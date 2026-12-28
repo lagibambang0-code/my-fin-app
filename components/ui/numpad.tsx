@@ -50,7 +50,7 @@ export function NumpadBackspace({
       aria-label="Hapus satu digit"
       onClick={onKey}
       className={cn(
-        'flex h-12 sm:h-13 md:h-14 w-full items-center justify-center rounded-xl border border-transparent bg-secondary/60 text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'flex h-12 sm:h-13 md:h-14 w-full items-center justify-center rounded-[12px] border border-transparent bg-secondary/60 text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         className,
       )}
     >
@@ -119,7 +119,7 @@ export function Numpad({
         disabled={disabled}
         onClick={() => onKey(key)}
         className={cn(
-          'flex h-12 sm:h-13 md:h-14 items-center justify-center rounded-xl border border-transparent bg-secondary/60 text-base sm:text-lg md:text-xl font-bold tabular-nums transition-colors duration-150',
+          'flex h-12 sm:h-13 md:h-14 items-center justify-center rounded-[12px] border border-transparent bg-secondary/60 text-base sm:text-lg md:text-xl font-bold tabular-nums transition-colors duration-150',
           'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-accent',
           disabled && 'pointer-events-none opacity-40',
         )}
@@ -156,7 +156,7 @@ export function Numpad({
             aria-pressed={negative}
             onClick={onMinus}
             className={cn(
-              'flex h-12 sm:h-13 md:h-14 items-center justify-center rounded-xl border border-transparent bg-secondary/60 text-xl sm:text-2xl font-bold transition-colors duration-150',
+              'flex h-12 sm:h-13 md:h-14 items-center justify-center rounded-[12px] border border-transparent bg-secondary/60 text-xl sm:text-2xl font-bold transition-colors duration-150',
               'hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-accent',
               negative && 'bg-primary/15 text-primary',
             )}
@@ -177,7 +177,7 @@ export function Numpad({
             aria-label="Selesai"
             onClick={onDone}
             className={cn(
-              'row-span-2 flex h-full min-h-[6.5rem] items-center justify-center rounded-xl border border-transparent bg-primary text-primary-foreground text-sm sm:text-base font-bold shadow-sm transition-all duration-150',
+              'row-span-2 flex h-full min-h-[6.5rem] items-center justify-center rounded-[12px] border border-transparent bg-primary text-primary-foreground text-sm sm:text-base font-bold shadow-sm transition-all duration-150',
               'hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
             )}
           >

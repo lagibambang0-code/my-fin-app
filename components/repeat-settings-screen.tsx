@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, HelpCircle, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslation } from '@/components/language-provider'
 import { Overlay } from '@/components/ui/overlay'
+import { PageHeader } from '@/components/ui/page-header'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { BookmarkScreen } from '@/components/bookmark-screen'
 import { RepeatTypeSheet } from '@/components/repeat-type-sheet'
@@ -42,6 +43,8 @@ export function RepeatSettingsScreen() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<ReflectMode>('actual_date')
   const [optionsOpen, setOptionsOpen] = useState(false)
+  const [dragOffsetY, setDragOffsetY] = useState(0)
+  const [dragStartY, setDragStartY] = useState<number | null>(null)
   const [pendingMode, setPendingMode] = useState<ReflectMode | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [typesOpen, setTypesOpen] = useState(false)
@@ -99,41 +102,36 @@ export function RepeatSettingsScreen() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-background/80 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-4 backdrop-blur-xl md:px-10 md:pt-6 md:pb-8">
-        <div className="flex items-center gap-2">
+      <PageHeader
+        eyebrow={t.nav.more}
+        title={t.repeat.title}
+        onBack={() => router.back()}
+        backTestId="repeat-back"
+        rightAction={
           <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Kembali"
-            data-testid="repeat-back"
-            onClick={() => router.back()}
-          >
-            <ChevronLeft className="size-5" />
-          </Button>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-              {t.nav.more}
-            </p>
-            <h1 className="truncate text-lg font-bold tracking-tight">{t.repeat.title}</h1>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
+            variant="default"
+            size="icon"
+            className="size-10 shrink-0 rounded-full shadow-sm transition-all active:scale-95"
             aria-label="Tambah transaksi berulang"
             data-testid="repeat-add"
             onClick={() => setTypesOpen(true)}
           >
             <Plus className="size-5" />
           </Button>
-        </div>
-      </header>
+        }
+      />
 
-      <div className="flex flex-1 flex-col gap-3 px-4 md:px-10" data-testid="repeat-settings">
-        <div className="flex items-start gap-2 rounded-xl border border-dashed px-3 py-3 text-xs text-muted-foreground">
-          <HelpCircle aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <div className="space-y-1">
-            <p className="font-medium text-foreground">{t.repeat.helpTitle}</p>
-            <p>
+      <div className="flex flex-1 flex-col gap-6 px-5 py-6 md:px-10" data-testid="repeat-settings">
+        <div className="flex items-start gap-3 rounded-[12px] border border-dashed border-border bg-muted/50 p-4 text-muted-foreground">
+          <span
+            aria-hidden="true"
+            className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground shadow-xs"
+          >
+            <HelpCircle className="size-[18px]" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <p className="text-sm font-semibold text-foreground">{t.repeat.helpTitle}</p>
+            <p className="text-sm leading-relaxed">
               {t.repeat.helpDesc}
             </p>
           </div>
@@ -143,12 +141,12 @@ export function RepeatSettingsScreen() {
           type="button"
           data-testid="repeat-review-row"
           onClick={() => setOptionsOpen(true)}
-          className="flex w-full items-start justify-between gap-3 rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex w-full items-center justify-between gap-4 rounded-[12px] border border-border/60 bg-card p-4 text-left shadow-sm transition-all hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]"
         >
-          <span className="min-w-0">
-            <span className="block text-sm">{t.repeat.reviewTime}</span>
+          <span className="flex min-w-0 flex-col gap-1">
+            <span className="block text-sm font-semibold text-foreground">{t.repeat.reviewTime}</span>
             <span
-              className="mt-0.5 block truncate text-xs text-muted-foreground"
+              className="block truncate text-sm text-muted-foreground"
               data-testid="repeat-review-value"
             >
               {mode === 'first_of_month' ? t.repeat.firstOfMonth : t.repeat.actualDate}
@@ -156,7 +154,7 @@ export function RepeatSettingsScreen() {
           </span>
           <ChevronRight
             aria-hidden="true"
-            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+            className="size-5 shrink-0 text-muted-foreground"
           />
         </button>
       </div>
@@ -164,48 +162,100 @@ export function RepeatSettingsScreen() {
       {/* Dialog opsi "Waktu peninjauan ulang" (§3.2). */}
       <Overlay
         open={optionsOpen}
-        onClose={() => setOptionsOpen(false)}
+        onClose={() => {
+          setDragStartY(null)
+          setDragOffsetY(0)
+          setOptionsOpen(false)
+        }}
         align="bottom"
-        label="Waktu peninjauan ulang"
+        label={t.repeat.reviewTime}
         testId="repeat-review-sheet"
       >
-        <div className="mx-auto flex max-h-[85vh] w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t bg-card p-3 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-md md:rounded-2xl md:border md:pb-3">
-          <h2 className="px-3 py-2 text-base font-bold">{t.repeat.reviewTime}</h2>
-          {REFLECT_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              data-testid={`repeat-review-option-${option.value}`}
-              onClick={() => {
-                // BR-02: konfirmasi hanya saat beralih ke "Hari pertama".
-                if (option.value === 'first_of_month') {
-                  setPendingMode(option.value)
-                  setConfirmOpen(true)
-                } else {
-                  void applyMode(option.value)
-                }
-              }}
-              className={cn(
-                'flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              )}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'flex size-5 shrink-0 items-center justify-center rounded-full border',
-                  mode === option.value ? 'border-primary' : 'border-muted-foreground/50',
-                )}
-              >
-                {mode === option.value && <span className="size-2.5 rounded-full bg-primary" />}
-              </span>
-              <span className="text-sm font-medium">{option.value === 'first_of_month' ? t.repeat.firstOfMonth : t.repeat.actualDate}</span>
-            </button>
-          ))}
+        <div
+          style={{
+            transform: dragOffsetY > 0 ? `translateY(${dragOffsetY}px)` : undefined,
+            transition: dragStartY !== null ? 'none' : 'transform 200ms ease-out',
+          }}
+          className="mx-auto flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-t-2xl bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out motion-reduce:animate-none"
+        >
+          <div
+            className="touch-none select-none cursor-grab active:cursor-grabbing"
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId)
+              setDragStartY(e.clientY)
+            }}
+            onPointerMove={(e) => {
+              if (dragStartY === null) return
+              const delta = e.clientY - dragStartY
+              setDragOffsetY(delta > 0 ? delta : 0)
+            }}
+            onPointerUp={() => {
+              if (dragOffsetY > 80) {
+                setOptionsOpen(false)
+              }
+              setDragStartY(null)
+              setDragOffsetY(0)
+            }}
+            onPointerCancel={() => {
+              setDragStartY(null)
+              setDragOffsetY(0)
+            }}
+          >
+            <div aria-hidden="true" className="mx-auto mb-4 h-1 w-10 rounded-full bg-muted-foreground/35" />
+            <div className="border-b border-border/40 px-5 pb-4">
+              <h2 className="text-[18px] leading-6 font-bold tracking-tight text-foreground">
+                {t.repeat.reviewTime}
+              </h2>
+            </div>
+          </div>
+          <div role="radiogroup" aria-label={t.repeat.reviewTime} className="divide-y divide-border/40">
+            {REFLECT_OPTIONS.map((option) => {
+              const selected = mode === option.value
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  data-testid={`repeat-review-option-${option.value}`}
+                  onClick={() => {
+                    // BR-02: konfirmasi hanya saat beralih ke "Hari pertama".
+                    if (option.value === 'first_of_month') {
+                      setPendingMode(option.value)
+                      setConfirmOpen(true)
+                    } else {
+                      void applyMode(option.value)
+                    }
+                  }}
+                  className="flex w-full items-center gap-4 px-5 py-4 text-left transition-all duration-150 hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:scale-[0.99]"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'flex size-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors',
+                      selected
+                        ? 'border-primary bg-primary'
+                        : 'border-muted-foreground/50 bg-card',
+                    )}
+                  >
+                    {selected && <span className="size-2 rounded-full bg-primary-foreground" />}
+                  </span>
+                  <span className="flex-1 text-sm font-semibold text-foreground">
+                    {option.value === 'first_of_month' ? t.repeat.firstOfMonth : t.repeat.actualDate}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         </div>
       </Overlay>
 
       <ConfirmDialog
         open={confirmOpen}
+        variant="stitch"
+        destructive={false}
+        showIcon={false}
+        align="left"
         title={t.repeat.reviewTime}
         description={t.repeat.confirmFirstOfMonth}
         confirmLabel={t.common.confirm}

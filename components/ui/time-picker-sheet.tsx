@@ -85,7 +85,7 @@ function DrumColumn({ items, selected, onChange, label }: DrumColumnProps) {
         {/* Selection highlight */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 rounded-xl border border-primary/20 bg-primary/8"
+          className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 rounded-[12px] border border-primary/20 bg-primary/8"
           style={{ height: CELL_H }}
         />
         {/* Fade bottom */}
@@ -175,7 +175,8 @@ export function TimePickerSheet({ open, value, onSelect, onClose }: TimePickerSh
 
   return (
     <Overlay open={open} onClose={onClose} align="bottom" label="Waktu transaksi">
-      <div className="mx-auto flex w-full max-w-full flex-col overflow-hidden rounded-t-[1.75rem] border border-b-0 border-border/80 bg-card pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl md:max-w-sm md:rounded-2xl md:border">
+      <div className="mx-auto flex w-full max-w-full flex-col overflow-hidden rounded-t-2xl border-t border-border/60 bg-card pt-3 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-2xl animate-in slide-in-from-bottom-8 duration-200 ease-out md:max-w-sm md:rounded-[12px] md:border md:pt-0">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-muted-foreground/35 md:hidden" aria-hidden="true" />
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-3.5">
           <div className="flex items-center gap-2">
