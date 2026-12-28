@@ -73,21 +73,17 @@ export function StatistikDetail({
       />
 
       <div
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="min-h-0 flex-1 touch-pan-y overflow-y-auto"
         onPointerDown={(e) => {
           swipeStart.current = { x: e.clientX, y: e.clientY }
         }}
         onPointerUp={(e) => {
           if (!swipeStart.current || !onSwipePeriod) return
-          const deltaX = e.clientX - swipeStart.current.x
-          const deltaY = e.clientY - swipeStart.current.y
+          const dx = e.clientX - swipeStart.current.x
+          const dy = e.clientY - swipeStart.current.y
           swipeStart.current = null
-          if (Math.abs(deltaX) > 60 && Math.abs(deltaX) > Math.abs(deltaY)) {
-            onSwipePeriod(deltaX < 0 ? 1 : -1)
-          }
-        }}
-        onPointerCancel={() => {
-          swipeStart.current = null
+          if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+          onSwipePeriod(dx < 0 ? 1 : -1)
         }}
       >
         <div className="mx-auto flex w-full max-w-lg flex-col gap-4 px-5 py-6 md:px-10">
